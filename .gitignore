@@ -1,0 +1,7 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+analysis/data_raw
+analysis/data_fmt
+old
