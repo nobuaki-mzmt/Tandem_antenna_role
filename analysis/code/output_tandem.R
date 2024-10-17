@@ -19,8 +19,8 @@ for(i_spe in species){
 }
 names(antenna_length) = species
 
-df_tandem = df_sum = df_sep <- NULL
-for(i_spe in species){
+df_tandem = df_sum = df_sep = df_sumall <- NULL
+for(i_spe in species[c(1,3)]){
   for(i_exp in experiments){
     for(i_ant in antenna){
       f_name <- paste("data_fmt/pair_dis", i_spe, i_exp, "FM", i_ant, "df.feather",  sep="_")
@@ -30,7 +30,18 @@ for(i_spe in species){
       df <- arrow::read_feather(f_name)
       df <- subset(df, video != "Rspe_55_FM_455_3" & video != "Rspe_55_FM_458_1")
       
-      tandem_pair <- unique(df$video)[tapply(df$fTip_mHead_dis < antenna_length[i_spe], df$video, sum)/max(df$frame) > 0.5]
+      df$tandem <- df$fTip_mHead_dis < antenna_length[i_spe]
+      
+      df_sumall_temp <- data.frame(
+        name =  unique(df$video),
+        species = i_spe,
+        experiments = i_exp,
+        antenna = i_ant,
+        tandem_time = tapply(df$tandem, df$video, sum),
+        tandem_time_prop = tapply(df$tandem, df$video, sum)/max(df$frame)
+      )
+      df_sumall <- rbind(df_sumall, df_sumall_temp)
+      tandem_pair <- unique(df$video)[tapply(df$tandem, df$video, sum)/max(df$frame) > 0.5]
       df <- df[df$video %in% tandem_pair,]
       
       videos <- unique(df$video)
@@ -85,6 +96,15 @@ for(i_spe in species){
   }
 }
 
+library(ggpol)
+
+df_sumall$color <- ifelse(df_sumall$tandem_time_prop > 0.5, "Above .5", ".5 or Below")
+ggplot(subset(df_sumall, species = "Ret_spe"), 
+       aes(x=paste(antenna, experiments, sep = "-"), y = tandem_time_prop)) +
+  #geom_boxplot(outlier.shape = NA) +
+  geom_point(aes(color = color), position = position_jitter(width = 0.2), alpha = 0.6)+
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 4, fill = "black")
+  
 
 library(survminer)
 library(rstatix)
