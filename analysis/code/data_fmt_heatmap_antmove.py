@@ -139,6 +139,14 @@ def data_preparation(in_dir, species, experiments, treatment, antenna):
       else:
         fTip_mHead_dis = np.nan
       
+      if species == "Hod-sjo":
+        mTip_fHead_dis = np.sqrt( (locations[:, 7, 0, 1] - locations[:, 4, 0, 0])**2 + 
+          (locations[:, 7, 1, 1] - locations[:, 4, 1, 0])**2 )
+        mTip_fHead_dis = mTip_fHead_dis.round(2)
+      else:
+        mTip_fHead_dis = np.nan
+      
+      
       df_temp = {
         "frame": list(range(0,rotated_locations_head.shape[0],1)),
         "relative_antennabaser_x": rotated_locations_head[:, 1, 0, i_ind].round(2),
@@ -152,6 +160,7 @@ def data_preparation(in_dir, species, experiments, treatment, antenna):
         "relative_head_x":         rotated_locations_head[:, 4, 0, i_ind].round(2),
         "relative_head_y":         rotated_locations_head[:, 4, 1, i_ind].round(2),
         "fTip_mHead_dis":           fTip_mHead_dis,
+        "mTip_fHead_dis":           mTip_fHead_dis,
         "sex": sex,
         "video": pair_name
       }
