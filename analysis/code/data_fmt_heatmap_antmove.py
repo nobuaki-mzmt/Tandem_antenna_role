@@ -180,6 +180,7 @@ def data_preparation(in_dir, species, experiments, treatment, antenna):
         "angle_antenna_r": angle_antenna_r.round(2),
         "angle_antenna_l": angle_antenna_l.round(2),
         "fTip_mHead_dis":  fTip_mHead_dis,
+        "mTip_fHead_dis":  mTip_fHead_dis,
         "sex": sex,
         "video": pair_name
       }
