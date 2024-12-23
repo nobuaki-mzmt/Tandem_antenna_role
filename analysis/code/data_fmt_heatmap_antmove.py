@@ -20,47 +20,19 @@ from scipy.interpolate import interp1d
 
 import math
 
+import matplotlib.pyplot as plt
+
 #0: antennatipr, 1: antennabaser, 2: antennatipl, 3: antennabasel
 #4: headtip, 5: pronotumfront, 6: pronotumend, 7: abdomentip
 
 #------------------------------------------------------------------------------#
 # get center and rotation for whole body
 #------------------------------------------------------------------------------#
-def body_centerize(loc, f_ind):
-  # pronotum front (5) - pronotum end (6)
-  dir_vec = loc[:, 5, :, f_ind] - loc[:, 6, :, f_ind]
-  #center_vec = loc[:, 6, :, f_ind] + dir_vec / 2
-  center_vec = loc[:, 5, :, f_ind]
-  relative_loc = loc.copy()
-  for i_ind in range(loc.shape[3]):
-    for i_nodes in range(loc.shape[1]):
-      relative_loc[:, i_nodes, :, i_ind] = loc[:, i_nodes, :, i_ind] - center_vec
-  rotated_loc = relative_loc.copy()
-  for i_ind in range(loc.shape[3]):
-    for i_nodes in range(loc.shape[1]):
-      input_vectors = relative_loc[:, i_nodes, :, i_ind]
-  
-  angle_rad_input = np.arctan2(input_vectors[:, 1], input_vectors[:, 0])
-  angle_rad_dir   = np.arctan2(dir_vec[:, 1], dir_vec[:, 0])
-  new_angle = angle_rad_input - angle_rad_dir + math.pi/2
-  
-  new_angle[new_angle > math.pi] -= 2*math.pi
-  new_angle[new_angle < -math.pi] += 2*math.pi
-  
-  v_lengths = np.linalg.norm(input_vectors, axis=1)
-  
-  rotated_loc[:, i_nodes, :, i_ind] = np.column_stack((v_lengths*np.cos(new_angle), v_lengths*np.sin(new_angle)))
-  return(rotated_loc)
-#------------------------------------------------------------------------------#
-
-#------------------------------------------------------------------------------#
-# get center and rotation for head
-#------------------------------------------------------------------------------#
-def head_centerize(loc, f_ind):
-  # head front (4) - pronotum front (5)
-  dir_vec = loc[:, 4, :, f_ind] - loc[:, 5, :, f_ind]
-  #center_vec = loc[:, 5, :, f_ind] + dir_vec / 2
-  center_vec = loc[:, 4, :, f_ind]
+def body_centerize(loc, f_ind, a, b):
+  dir_vec = loc[:, a, :, f_ind] - loc[:, b, :, f_ind]
+  if a == 7:
+    dir_vec = loc[:, b, :, f_ind] - loc[:, a, :, f_ind]
+  center_vec = loc[:, a, :, f_ind]
   relative_loc = loc.copy()
   for i_ind in range(loc.shape[3]):
     for i_nodes in range(loc.shape[1]):
@@ -102,10 +74,11 @@ def data_preparation(in_dir, species, experiments, treatment, antenna):
     
   
     ## generate dataframes
+    
     for i_ind in range(locations.shape[3]):
       
-      rotated_locations_head = head_centerize(locations, i_ind) # relative to head front
-      rotated_locations_pron = body_centerize(locations, i_ind) # relative to pronotum front
+      rotated_locations_head = body_centerize(locations, i_ind, 4, 5) # relative to head front
+      rotated_locations_pron = body_centerize(locations, i_ind, 5, 6) # relative to pronotum front
     
       if antenna == 0 and i_ind == 1:
         rotated_locations_head[:, 0, :, i_ind] = np.nan
@@ -131,21 +104,51 @@ def data_preparation(in_dir, species, experiments, treatment, antenna):
       if treatment == "FM":
         fTip_mHead_dis = np.sqrt( (locations[:, 7, 0, 0] - locations[:, 4, 0, 1])**2 + 
           (locations[:, 7, 1, 0] - locations[:, 4, 1, 1])**2 )
-        fTip_mHead_dis = fTip_mHead_dis.round(2)
+        #fTip_mHead_dis = fTip_mHead_dis.round(2)
+        mTip_fHead_dis = np.sqrt( (locations[:, 7, 0, 1] - locations[:, 4, 0, 0])**2 + 
+        (locations[:, 7, 1, 1] - locations[:, 4, 1, 0])**2 )
+        #mTip_fHead_dis = mTip_fHead_dis.round(2)
+        
+        # determine if you are behind the partner
+        rotated_locations_partnertip = body_centerize(locations, 0, 7, 4)
+        m_behind = rotated_locations_partnertip[:, 4, 1, 1] < 0
+        rotated_locations_partnertip = body_centerize(locations, 1, 7, 4)
+        f_behind = rotated_locations_partnertip[:, 4, 1, 0] < 0
+        
+        #
+        fTip_x = locations[:, 7, 0, 0].round(2)
+        mHead_x = locations[:, 4, 0, 1].round(2)
+        fTip_y = locations[:, 7, 1, 0].round(2)
+        mHead_y = locations[:, 4, 1, 1].round(2)
+        
+        # 
+        fspeed = np.append(np.sqrt(np.diff(locations[:, 5, 0, 0])**2 + np.diff(locations[:, 5, 1, 0])**2), np.nan)
+        mspeed = np.append(np.sqrt(np.diff(locations[:, 5, 0, 1])**2 + np.diff(locations[:, 5, 1, 1])**2), np.nan)
+        facc   = np.append(np.nan, np.diff(fspeed))
+        macc   = np.append(np.nan, np.diff(mspeed))
+
+        
         if i_ind == 0:
           sex = "F"
         else:
           sex = "M"
+     
       else:
+        if treatment == "F":
+          fspeed = np.append(np.sqrt(np.diff(locations[:, 5, 0, 0])**2 + np.diff(locations[:, 5, 1, 0])**2), np.nan)
+          mspeed = np.nan
+        else:
+          mspeed = np.append(np.sqrt(np.diff(locations[:, 5, 0, 0])**2 + np.diff(locations[:, 5, 1, 0])**2), np.nan)
+          fspeed = np.nan
         fTip_mHead_dis = np.nan
-      
-      if species == "Hod-sjo":
-        mTip_fHead_dis = np.sqrt( (locations[:, 7, 0, 1] - locations[:, 4, 0, 0])**2 + 
-          (locations[:, 7, 1, 1] - locations[:, 4, 1, 0])**2 )
-        mTip_fHead_dis = mTip_fHead_dis.round(2)
-      else:
         mTip_fHead_dis = np.nan
-      
+        f_behind = np.nan
+        m_behind = np.nan
+        fTip_x = np.nan
+        mHead_x = np.nan
+        fTip_y = np.nan
+        mHead_y = np.nan
+        facc = macc = np.nan
       
       df_temp = {
         "frame": list(range(0,rotated_locations_head.shape[0],1)),
@@ -159,8 +162,10 @@ def data_preparation(in_dir, species, experiments, treatment, antenna):
         "relative_antennatipl_y":  rotated_locations_head[:, 2, 1, i_ind].round(2),
         "relative_head_x":         rotated_locations_head[:, 4, 0, i_ind].round(2),
         "relative_head_y":         rotated_locations_head[:, 4, 1, i_ind].round(2),
-        "fTip_mHead_dis":           fTip_mHead_dis,
-        "mTip_fHead_dis":           mTip_fHead_dis,
+        "fTip_mHead_dis":          fTip_mHead_dis,
+        "mTip_fHead_dis":          mTip_fHead_dis,
+        "m_behind":                  m_behind,
+        "f_behind":                  f_behind,
         "sex": sex,
         "video": pair_name
       }
@@ -175,12 +180,24 @@ def data_preparation(in_dir, species, experiments, treatment, antenna):
       angle_antenna_r[angle_antenna_r < - math.pi] = angle_antenna_r[angle_antenna_r < - math.pi] + math.pi*2
       angle_antenna_l[angle_antenna_l < - math.pi] = angle_antenna_l[angle_antenna_l < - math.pi] + math.pi*2
       
+      
+      
       df_temp = {
         "frame": list(range(0,rotated_locations_head.shape[0],1)),
+        "fTip_x": fTip_x,
+        "fTip_y": fTip_y,
+        "mHead_x": mHead_x,
+        "mHead_y": mHead_y,
         "angle_antenna_r": angle_antenna_r.round(2),
         "angle_antenna_l": angle_antenna_l.round(2),
         "fTip_mHead_dis":  fTip_mHead_dis,
         "mTip_fHead_dis":  mTip_fHead_dis,
+        "m_behind":                  m_behind,
+        "f_behind":                  f_behind,
+        "fspeed": fspeed,
+        "mspeed": mspeed,
+        "facc": facc,
+        "macc": macc,
         "sex": sex,
         "video": pair_name
       }
