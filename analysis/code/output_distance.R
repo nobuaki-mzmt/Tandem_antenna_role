@@ -186,7 +186,8 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
         tandem_prop = tapply(df$tandem, df$video, sum)/length(unique(df$frame))
       )
       
-      tandem_pair <- unique(df$video)[tapply(df$tandem, df$video, sum, na.rm = T)/length(unique(df$frame)) > 0.5]
+      tandem_pair <- unique(df$video)[
+        tapply(df$tandem, df$video, sum, na.rm = T)/length(unique(df$frame)) > 0.5]
       df <- df[df$video %in% tandem_pair,]
       
       df_tandem = NULL; df_sep = NULL;
@@ -267,7 +268,8 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
     df_sep <- rbind(df_sep, df_list[[3]])
     
     for(i_ant in c("00", "10", "15", "20")){
-      f_name <- paste("data_fmt/antenna_angle_Ret-spe_antenna_FM", i_ant, "df.feather",  sep="_")
+      f_name <- paste("data_fmt/antenna_angle_Ret-spe_antenna_FM", 
+                      i_ant, "df.feather",  sep="_")
       df <- arrow::read_feather(f_name)
       df_list <- tandem_process(df, "Ret-spe", "antenna", i_ant)
       df_sum <- rbind(df_sum, df_list[[1]]); 
@@ -356,8 +358,9 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
 {
   data_prep <- function(Species, df){
     df <- subset(df, sex == "M")
-    tandem_pair <- unique(df$video)[tapply(df$fTip_mHead_dis < antenna_length[Species],
-                                           df$video, sum, na.rm = T)/length(unique(df$frame)) > 0.5]
+    tandem_pair <- unique(df$video)[
+      tapply(df$fTip_mHead_dis < antenna_length[Species], 
+             df$video, sum, na.rm = T)/length(unique(df$frame)) > 0.5]
     df <- df[df$video %in% tandem_pair,]
     floor_frame <- min(tapply(df$frame, df$video, max))
     df <- df[df$frame < floor_frame, ]
@@ -411,7 +414,8 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
                             
         )
         
-        df_temp_sep$separating <- df_temp_sep$frame < df_temp_sep$frame[df_temp_sep$fTip_mHead_dis >= 2.6][1]
+        df_temp_sep$separating <- 
+          df_temp_sep$frame < df_temp_sep$frame[df_temp_sep$fTip_mHead_dis >= 2.6][1]
         df_sep <- rbind(df_sep,
                         data.frame(
                           df_temp_sep,
@@ -439,7 +443,8 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
   }
   segmented_regression_plot <- function(df_sep_sum){
     candidate_breakpoints <- log10(seq(2, 5, 0.01))
-    candidate_breakpoints <- candidate_breakpoints[candidate_breakpoints > min(df_sep_sum$log_max_sep_dis)]
+    candidate_breakpoints <- candidate_breakpoints[
+      candidate_breakpoints > min(df_sep_sum$log_max_sep_dis)]
     results <- data.frame(breakpoint = numeric(), aic = numeric())
     for (bp in candidate_breakpoints) {
       df_sep_sum$segment <- ifelse(df_sep_sum$log_max_sep_dis <= bp, "below", "above")
@@ -449,12 +454,15 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
     best_breakpoint <- results$breakpoint[which.min(results$aic)]
     threshold = 10^best_breakpoint
     
-    df_sep_sum$segment <- ifelse(df_sep_sum$log_max_sep_dis <= best_breakpoint, "below", "above")
+    df_sep_sum$segment <- ifelse(df_sep_sum$log_max_sep_dis <= best_breakpoint, 
+                                 "below", "above")
     model <- lmer(log_total_time ~ log_max_sep_dis * segment + (1|video), data = df_sep_sum)
     r <- summary(model)
     
-    model_below <- lmer(log_total_time ~ log_max_sep_dis + (1|video), data =  subset(df_sep_sum, segment == "below"))
-    model_above <- lmer(log_total_time ~ log_max_sep_dis + (1|video), data =  subset(df_sep_sum, segment == "above"))
+    model_below <- lmer(log_total_time ~ log_max_sep_dis + (1|video), 
+                        data =  subset(df_sep_sum, segment == "below"))
+    model_above <- lmer(log_total_time ~ log_max_sep_dis + (1|video),
+                        data =  subset(df_sep_sum, segment == "above"))
     r_squared_below <- r.squaredGLMM(model_below)
     r_squared_above <- r.squaredGLMM(model_above)
     Anova(model_below)
@@ -472,11 +480,12 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
       labs(x = "Maximum separation distance (mm)",
            y = "Separated time (sec)",
            title = "")+
-      scale_x_continuous(breaks = log10(c(2, threshold, 5, 10, 20, 50)),  # Tick marks at log-transformed positions
-                         labels = c(2, round(threshold,1), 5, 10, 20, 50)) +       # Labels as real values
+      scale_x_continuous(breaks = log10(c(2, threshold, 5, 10, 20, 50)), 
+                         labels = c(2, round(threshold,1), 5, 10, 20, 50)) +  
       scale_y_continuous(labels = function(x) 10^x) +
       theme_classic()+
-      geom_vline(xintercept = log10(threshold), color = "red", linetype = "dashed", size = 0.8)+
+      geom_vline(xintercept = log10(threshold), 
+                 color = "red", linetype = "dashed", size = 0.8)+
       annotate("segment", 
                x = x1[1], y = y1[1], xend = x1[2], yend = y1[2], 
                color = "blue", size = 1) +
@@ -529,7 +538,6 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
     }
   }
   
-  
   # Cop-for
   {
     # data prep
@@ -557,6 +565,31 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
       outliers <- distance[abs(modified_z_scores) > 4]
       min(outliers)
     }
+  }
+  
+  # species comp
+  {
+    df <- arrow::read_feather("data_fmt/antenna_angle_Ret-spe_control_FM_20_df.feather")
+    df_list <- data_prep("Ret-spe", df)
+    df_tan_rs <- df_list[[4]]
+    
+    df <- arrow::read_feather("data_fmt/antenna_angle_Cop-for_control_FM_20_df.feather")
+    df_list <- data_prep("Cop-for", df)
+    df_tan_cf <- df_list[[4]]
+    
+    df_tan <- rbind(data.frame(df_tan_cf, species = "Cf"),
+                    data.frame(df_sep_sum, species = "Rs"))
+    
+    r<-survfit(Surv((tan_duration)) ~ species, type = "kaplan-meier", data=df_tan)
+    ggsurvplot(fit = r, data = df_tan,
+               pval = F, pval.method = TRUE,
+               risk.table = F, conf.int = FALSE,
+               ncensor.plot = FALSE, size = 1, linetype = 1:3,
+               xlab="Time (min)", ggtheme = theme_bw()  + theme(aspect.ratio = 0.75))
+    
+    m <- coxme(Surv(tan_duration) ~ species + (1|video), data = df_tan)
+    Anova(m)
+
   }
 }
 # -------------------------------------------------------------------------------- #
@@ -657,21 +690,3 @@ ggsurvplot(fit = r, data = df_sep_sp,
    risk.table = F, conf.int = FALSE,
    ncensor.plot = FALSE, size = 1, linetype = 1:3,
    xlab="Time (min)", ggtheme = theme_bw()  + theme(aspect.ratio = 0.75))
-
-df <- arrow::read_feather("data_fmt/antenna_angle_Ret-spe_control_FM_20_df.feather")
-df_list <- data_prep("Ret-spe", df)
-df_sep_sum <- df_list[[4]]
-
-df <- arrow::read_feather("data_fmt/antenna_angle_Cop-for_control_FM_20_df.feather")
-df_list <- data_prep("Cop-for", df)
-df_tan_cf <- df_list[[4]]
-
-df_tan <- rbind(data.frame(df_tan_cf, species = "Cf"), data.frame(df_sep_sum, species = "Rs"))
-m <- coxme(Surv(tan_duration) ~ species + (1|video), data = df_tan)
-Anova(m)
-r<-survfit(Surv((tan_duration)) ~species, type = "kaplan-meier", data=df_tan)
-ggsurvplot(fit = r, data = df_tan,
-           pval = F, pval.method = TRUE,
-           risk.table = F, conf.int = FALSE,
-           ncensor.plot = FALSE, size = 1, linetype = 1:3,
-           xlab="Time (min)", ggtheme = theme_bw()  + theme(aspect.ratio = 0.75))

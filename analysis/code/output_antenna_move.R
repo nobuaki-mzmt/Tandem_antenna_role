@@ -4,10 +4,13 @@
 # setting
 # -------------------------------------------------------------------------------- #
 {
+  rm(list=ls())
+  
   library(data.table)
   library(arrow)
   library(stringr)
   library(rstatix)
+  library(dplyr)
   
   library(ggplot2)
   library(viridis)
@@ -25,10 +28,7 @@
   load("data_fmt/df_antenna_length.rda")
   load("data_fmt/df_palp_length.rda")
 }
-
 # -------------------------------------------------------------------------------- #
-
-
 
 # -------------------------------------------------------------------------------- #
 # Ret. spe. antenna movement plot
@@ -211,7 +211,6 @@
   {
     df_antenna_move_stat$colony <- factor(df_antenna_move_stat$colony)
     
-    library(dplyr)
     df_antenna_move_stat <- df_antenna_move_stat %>%
       group_by(video, sex, tandem, treat, colony) %>%
       summarize(antenna_move = mean(antenna_move), .groups = "drop")
@@ -373,9 +372,6 @@
     name <- paste("Ret-spe_FM", i_ant, sep="_")
     print(name)
     
-    #if(i_ant == "00"){
-    #  df$fTip_mHead_dis <- df$mTip_fHead_dis
-    #}
     df$tandem <- df$fTip_mHead_dis < antenna_length["Ret-spe"] 
     df$antenna <- i_ant
     
@@ -425,6 +421,7 @@
     {
       r <- glmer(cbind(tandem_frame, nontandem_frame) ~ antenna_l_sep * antenna + (1|video),
                  family = "binomial", data = df_sum)
+      Anova(r)
       logistic <- function(x){ 1/(1+exp(-x)) }
       Est <- summary(r)$coefficient[,1]
       fit_x <- seq(min(df_sum[df_sum$antenna=="10",]$antenna_l_sep),
@@ -456,7 +453,8 @@
              y = "Proportion of tandem run", 
              title = "") +
         scale_y_continuous(breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1")) +
-        scale_x_continuous(limits = c(0.075, 0.225), breaks = c(0.1, 0.2), labels = c("0.1", "0.2"))+
+        scale_x_continuous(limits = c(0.075, 0.225), 
+                           breaks = c(0.1, 0.2), labels = c("0.1", "0.2"))+
         theme_classic() +
         theme(legend.position = c(0.075, 0.95), 
               legend.title = element_blank())
@@ -466,6 +464,8 @@
     {
       r <- glmer(cbind(tandem_frame, nontandem_frame) ~ antenna_r_sep * antenna + (1|video),
                  family = "binomial", data = df_sum)
+      Anova(r)
+      
       logistic <- function(x){ 1/(1+exp(-x)) }
       Est <- summary(r)$coefficient[,1]
       fit_x <- seq(min(df_sum[df_sum$antenna=="15",]$antenna_r_sep),
@@ -490,7 +490,8 @@
              y = "Proportion of tandem run", 
              title = "") +
         scale_y_continuous(breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1")) +
-        scale_x_continuous(limits = c(0.075, 0.225), breaks = c(0.1, 0.2), labels = c("0.1", "0.2"))+
+        scale_x_continuous(limits = c(0.075, 0.225), 
+                           breaks = c(0.1, 0.2), labels = c("0.1", "0.2"))+
         theme_classic() +
         theme(legend.position = c(0.075, 0.95), 
               legend.title = element_blank())
@@ -521,17 +522,65 @@
   
   ## summary stat
   {
-    df_antenna_move_stat <- do.call(rbind, list(
-      calculate_mean(df_tandem_plot, "antenna_l_diff", 
-                     c("video", "antenna", "sex", "tandem"), "L", "cut"),
-      calculate_mean(df_tandem_plot, "antenna_r_diff", 
-                     c("video", "antenna", "sex", "tandem"), "R", "cut")
-    ))
-    colnames(df_antenna_move_stat)[colnames(df_antenna_move_stat)=="Freq"] <- "antenna_move"
-    df_antenna_move_stat$colony <- 
-      sub("^[^_]*_[^_]*_[^_]*_([^_]*).*", "\\1", df_antenna_move_stat$video)
+    # data prep
+    {
+      calculate_mean <- function(data, value, grouping_vars, RL, treat) {
+        result <- na.omit(as.data.frame(as.table(
+          tapply(data[[value]], data[, grouping_vars], mean, na.rm=T))))
+        result$RL <- RL
+        result$treat <- treat
+        return(result)
+      }
+      
+      process_antenna_data <- function(data) {
+        tandem_pair <- unique(data$video)[
+          tapply(data$fTip_mHead_dis < antenna_length["Ret-spe"], 
+                 data$video, sum)/(max(data$frame)/(30/analyze_FPS))/2 > 0.5]
+        data <- data[data$video %in% tandem_pair,]
+        
+        data$antenna_r_diff <- c(abs(diff(data$angle_antenna_r)), NA)
+        data$antenna_r_diff[which(data$frame == 0) - 1] <- NA
+        data$antenna_r_diff[data$antenna_r_diff > pi & !is.na(data$antenna_r_diff)] <- 
+          2 * pi - data$antenna_r_diff[data$antenna_r_diff > pi & !is.na(data$antenna_r_diff)]
+        
+        data$antenna_l_diff <- c(abs(diff(data$angle_antenna_l)), NA)
+        data$antenna_l_diff[which(data$frame == 0) - 1] <- NA
+        data$antenna_l_diff[data$antenna_l_diff > pi & !is.na(data$antenna_l_diff)] <- 
+          2 * pi - data$antenna_l_diff[data$antenna_l_diff > pi & !is.na(data$antenna_l_diff)]
+        
+        data$tandem <- data$fTip_mHead_dis < antenna_length["Ret-spe"]
+        data$tandem[data$tandem] <- "tandem1"
+        data$tandem[data$fTip_mHead_dis < palp_length] <- "tandem2"
+        data$tandem[data$tandem == "FALSE"] <- "sep"
+        
+        return(data)
+      }
+      
+      df10 <- arrow::read_feather("data_fmt/antenna_angle_Ret-spe_antenna_FM_10_df.feather")
+      df10 <- process_antenna_data(df10)
+      df15 <- arrow::read_feather("data_fmt/antenna_angle_Ret-spe_antenna_FM_15_df.feather")
+      df15 <- process_antenna_data(df15)
+      df20 <- arrow::read_feather("data_fmt/antenna_angle_Ret-spe_antenna_FM_20_df.feather")
+      df20 <- process_antenna_data(df20)
+      
+      df_antenna_move_stat <- do.call(rbind, list(
+        calculate_mean(df10, "antenna_r_diff", c("video", "sex", "tandem"), "R", "full"),
+        calculate_mean(df10, "antenna_l_diff", c("video", "sex", "tandem"), "L", "full"),
+        calculate_mean(df15, "antenna_r_diff", c("video", "sex", "tandem"), "R", "half"),
+        calculate_mean(df15, "antenna_l_diff", c("video", "sex", "tandem"), "L", "half"),
+        calculate_mean(df20, "antenna_r_diff", c("video", "sex", "tandem"), "R", "control"),
+        calculate_mean(df20, "antenna_l_diff", c("video", "sex", "tandem"), "L", "control")
+      ))
+      colnames(df_antenna_move_stat)[4] <- "antenna_move"
+      df_antenna_move_stat$colony <- 
+        sub("^[^_]*_[^_]*_[^_]*_([^_]*).*", "\\1", df_antenna_move_stat$video)
     
-    ggplot(df_antenna_move_stat, aes(y=antenna_move, x = antenna, col=RL, fill = RL))+
+      df_antenna_move_stat$tandem <- factor(
+        df_antenna_move_stat$tandem, 
+        levels = c("solo", "tandem1", "tandem2", "sep"))
+    }
+    
+    ggplot(df_antenna_move_stat, aes(y=antenna_move, x = treat, col=RL, fill = RL))+
       geom_boxplot(width = 0.4, outlier.shape = NA, 
                    position = position_dodge(0.8), 
                    alpha = 0.25, col = 1) +  
@@ -548,27 +597,39 @@
       ) +
       coord_cartesian(ylim = c(0, 0.225)) +
       scale_y_continuous(breaks = c(0, 0.1, 0.2)) +
-      facet_grid(.~tandem)
+      facet_grid(sex~tandem)
     
     # comp antenna, L-antenna, when separated
-    r <- lmer(antenna_move ~ antenna + (1|colony), 
-              data=subset(df_antenna_move_stat, tandem == F & RL == "L"))
+    r <- lmer(antenna_move ~ treat + (1|colony), 
+              data=subset(df_antenna_move_stat, tandem == "sep" & RL == "L" & sex == "M"))
     Anova(r)
-    summary(glht(r, linfct = mcp(antenna = "Tukey")))
+    r.squaredGLMM(r)
+    summary(glht(r, linfct = mcp(treat = "Tukey")))
     
     # comp antenna, L-antenna, when tandem
-    r <- lmer(antenna_move ~ antenna + (1|colony), 
-              data=subset(df_antenna_move_stat, tandem == T & RL == "L"))
+    r <- lmer(antenna_move ~ treat + (1|colony), 
+              data=subset(df_antenna_move_stat, tandem == "tandem1" & RL == "L" & sex == "M"))
     Anova(r)
+    r.squaredGLMM(r)
+    
+    r <- lmer(antenna_move ~ treat + (1|colony), 
+              data=subset(df_antenna_move_stat, tandem == "tandem2" & RL == "L" & sex == "M"))
+    Anova(r)
+    r.squaredGLMM(r)
+    
     
     # comp antenna, R-antenna, when separated
-    r <- lmer(antenna_move ~ antenna + (1|colony), 
-              data=subset(df_antenna_move_stat, tandem == F & RL == "R"))
+    r <- lmer(antenna_move ~ treat + (1|colony), 
+              data=subset(df_antenna_move_stat, tandem == "sep" & RL == "R" & sex == "M"))
     Anova(r)
     
     # comp antenna, R-antenna, when tandem
-    r <- lmer(antenna_move ~ antenna + (1|colony), 
-              data=subset(df_antenna_move_stat, tandem == T & RL == "R"))
+    r <- lmer(antenna_move ~ treat + (1|colony), 
+              data=subset(df_antenna_move_stat, tandem == "tandem1" & RL == "R" & sex == "M"))
+    Anova(r)
+    
+    r <- lmer(antenna_move ~ treat + (1|colony), 
+              data=subset(df_antenna_move_stat, tandem == "tandem2" & RL == "R" & sex == "M"))
     Anova(r)
     
   }
@@ -758,3 +819,4 @@
   
 }
 # -------------------------------------------------------------------------------- #
+
