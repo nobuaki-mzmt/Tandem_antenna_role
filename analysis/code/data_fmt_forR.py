@@ -1,7 +1,12 @@
 """
 data_prep_heatmap.py
 N. Mizumoto
-Create feather files to plot heatmap using R
+
+This script formats all data and then create feather files for visualization/statistical analysis using R
+
+Note on body part place
+0: antennatipr, 1: antennabaser, 2: antennatipl, 3: antennabasel
+4: headtip, 5: pronotumfront, 6: pronotumend, 7: abdomentip
 """
 
 import sys
@@ -21,9 +26,6 @@ from scipy.interpolate import interp1d
 import math
 
 import matplotlib.pyplot as plt
-
-#0: antennatipr, 1: antennabaser, 2: antennatipl, 3: antennabasel
-#4: headtip, 5: pronotumfront, 6: pronotumend, 7: abdomentip
 
 #------------------------------------------------------------------------------#
 # get center and rotation for whole body
@@ -57,7 +59,6 @@ def body_centerize(loc, f_ind, a, b):
 #------------------------------------------------------------------------------#
 
 #------------------------------------------------------------------------------#
-#------------------------------------------------------------------------------#
 def data_preparation(in_dir, species, experiments, treatment, antenna):
   files = glob.glob(in_dir + "/*.h5")
   
@@ -72,9 +73,7 @@ def data_preparation(in_dir, species, experiments, treatment, antenna):
       locations = f['locations'][:]
       total_frame = locations.shape[0]
     
-  
     ## generate dataframes
-    
     for i_ind in range(locations.shape[3]):
       
       rotated_locations_head = body_centerize(locations, i_ind, 4, 5) # relative to head front
@@ -207,11 +206,9 @@ def data_preparation(in_dir, species, experiments, treatment, antenna):
 
       
   filename = "2D_hist_" + species + "_" + os.path.basename(in_dir) + "_df.feather"
-  #df.to_hdf("data_fmt/" + filename, key = "df", mode='w',  complevel=9, complib='zlib')
   df.reset_index().to_feather("data_fmt/" + filename)
   
   filename = "antenna_angle_" + species + "_" + os.path.basename(in_dir) + "_df.feather"
-  #df.to_hdf("data_fmt/" + filename, key = "df", mode='w',  complevel=9, complib='zlib')
   df2.reset_index().to_feather("data_fmt/" + filename)
     
   return 0
@@ -231,30 +228,12 @@ def main():
       experiments = os.path.basename(data_place_i).split("_")[0]
       treatment   = os.path.basename(data_place_i).split("_")[1]
       antenna     = os.path.basename(data_place_i).split("_")[2]
-      print(species + ", " + experiments + ", " + treatment + ", antenna:"+antenna)
+      print(species + ", " + experiments + ", " + treatment + ", antenna:" + antenna)
       
       data_preparation(data_place_i, species, experiments, treatment, antenna)
-    
-#------------------------------------------------------------------------------#
-
-#------------------------------------------------------------------------------#
-def main2(place, species):
-  data_place_i = "data_fmt/data_extract/" + place
-  print(data_place_i)
-  experiments = os.path.basename(data_place_i).split("_")[0]
-  treatment   = os.path.basename(data_place_i).split("_")[1]
-  antenna     = os.path.basename(data_place_i).split("_")[2]
-  print(species + ", " + experiments + ", " + treatment + ", antenna:"+antenna)
-  
-  data_preparation(data_place_i, species, experiments, treatment, antenna)
-    
 #------------------------------------------------------------------------------#
 
 #------------------------------------------------------------------------------#
 if __name__ == "__main__":
-  if len(sys.argv) > 1:
-    main2(sys.argv[1], sys.argv[2])
-  else:
-    # Call the main function without any parameter
-    main()
+  main()
 #------------------------------------------------------------------------------#

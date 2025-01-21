@@ -1,6 +1,9 @@
+# R script to measure antennae length and check ACF
 {
   library(data.table)
   library(ggplot2)
+  
+  species <- c("Ret-spe", "Cop-for")
 }
 
 # -------------------------------------------------------------------------------- #

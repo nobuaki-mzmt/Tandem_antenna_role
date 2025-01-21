@@ -1,5 +1,4 @@
 # R script to analyze dynamics between leader-follower distance and tandem running behavior
-
 {
   rm(list = ls())
   
@@ -523,10 +522,10 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
     }
       
     # time development example
-    {
+    if(F){
       df_temp <- subset(df, video == "Rspe_55_FM_460_1"  & frame > 9800 & frame < 11800)
       ggplot(data = df_temp)+
-        geom_point(aes(x = frame/30, y = fTip_mHead_dis, col = tandem))+
+        geom_point(aes(x = frame/30, y = fTip_mHead_dis))+
         geom_hline(yintercept = antenna_length["Ret-spe"])+
         ylim(c(0.01,25)) +
         scale_color_viridis(discrete = T, option = "A", end = .5) +
@@ -567,7 +566,7 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
     }
   }
   
-  # species comp
+  # species comparison
   {
     df <- arrow::read_feather("data_fmt/antenna_angle_Ret-spe_control_FM_20_df.feather")
     df_list <- data_prep("Ret-spe", df)
@@ -695,13 +694,3 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
   }
 }
 # -------------------------------------------------------------------------------- #
-  
-  
-m <- coxme(Surv(total_time) ~ species + (1|video), data = df_sep_sp)
-Anova(m)
-r<-survfit(Surv(log10(total_time)~species, type = "kaplan-meier", data=df_sep_sp))
-ggsurvplot(fit = r, data = df_sep_sp,
-   pval = F, pval.method = TRUE,
-   risk.table = F, conf.int = FALSE,
-   ncensor.plot = FALSE, size = 1, linetype = 1:3,
-   xlab="Time (min)", ggtheme = theme_bw()  + theme(aspect.ratio = 0.75))
