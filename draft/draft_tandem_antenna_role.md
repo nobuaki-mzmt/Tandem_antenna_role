@@ -1,6 +1,6 @@
 ---
 title: "**Antenna plays a buffer role in tandem movement cohesion in
-  temites**"
+  termites**"
 ---
 
 **Nobuaki Mizumoto<sup>1,2\*</sup>, Samuel Reiter<sup>2</sup>**
@@ -11,7 +11,8 @@ Auburn, AL, 36849, USA
 2\. Okinawa Institute of Science & Technology Graduate University,
 Onna-son, Okinawa, 904-0495 Japan
 
-\*: Correspondence: <nzm0095@auburn.edu>
+\*: Correspondence:
+[<u>nzm0095@auburn.edu</u>](mailto:nzm0095@auburn.edu)
 
 ORCID: NM: 0000-0002-6731-8684
 
@@ -60,40 +61,41 @@ physical communication, often observed in blind arthropods.
 
 One of the modes of collective motion of terrestrial animals is
 alignment in a line (10), often described as a processionary (e.g.,
-caterpillars) (10–12), queuing (e.g., lobster, trilobite) (13, 14), and
-tandem running (e.g., ants and termites) (15, 16). These systems do not
-use visual information for movement coordination. Many of them do not
-even use long-range chemical signals for movement coordination and thus,
-heavily rely only on physical contact during movement coordination.
-Their physical contacts are also not be very rigid, like swarm robotics
-with glippers (17) or people walking hand in hand. Instead, individuals
-keep actively “touching” each other to indicate their physical presence
-(18). Thus, species that move in line often have long appendages in
-their body (11, 13, 14). Such systems can work as long as they can
-continue physical contact with othersm simultaneously. However, relying
-only on physical contacts is vulnerable to the accidental lost of the
-contacts. Thus, they need to develop a behavioral mechanism that
-mitigates the fluctuation of distances between individuals while moving
-totherher.
+caterpillars and weevil) (10–14), queuing (e.g., lobster, trilobite)
+(15–17), and tandem running (e.g., ants and termites) (18, 19). These
+systems do not use visual information for movement coordination. Many of
+them do not even use long-range chemical signals for movement
+coordination and thus, heavily rely only on physical contact during
+movement coordination. Their physical contacts are also not very rigid,
+like swarm robotics with grippers (20) or people walking hand in hand.
+Instead, individuals keep actively “touching” each other to indicate
+their physical presence (21). Thus, species that move in line often have
+long appendages in their body (12, 15, 16). Such systems can work as
+long as they can continue physical contact with others simultaneously.
+However, relying only on physical contacts is vulnerable to the
+accidental lost of the contacts. Thus, they need to develop a behavioral
+mechanism that mitigates the fluctuation of distances between
+individuals while moving together.
 
 Mating pairs of termites show a characteristics movement coordination
-behavior, called tandem running (19). During the mating seasons, a
+behavior, called tandem running (22). During the mating seasons, a
 paired female and a male explore the environment together to search for
 a suitable nest site for colony foundation. In many species, females
-play leaders while males follow their partners (20). Tandem
-communication is heavily based on tactile communication (19, 21). They
-do not by visual cues for tandem runs (22). Females often have sex
-pheromones attracting males (23, 24), but their use of it is limited
+play leaders while males follow their partners (23). Tandem
+communication is heavily based on tactile communication (22, 24). They
+do not use visual cues for tandem runs (25). Females often have sex
+pheromones attracting males(26, 27), but their use of it is limited
 during movement coordination, evidenced by the fact that male-male
-tandems function as well as female-male tandem (20, 25, 26). Pheromones
-are mainly used when a pair completely loses the partner; the leader
-female pauses to wait for followers probably by emitting sex pheromones,
-while male followers engage in a restricted search (19, 27). Physical
-communication is achieved by two types of appendages, where followers
-touch leaders’ abdomens with their antennae and maxillary pulp (21)
-(Figure 1). These two appendages are different in length, with antenna
-being longer than palp. So these two could have different functions
-while maintaining movement coordinations.
+tandems function as well as female-male tandem for species with adaptive
+advantage of same-sex tandems (23, 28, 29). Pheromones are mainly used
+when a pair completely loses the partner; the leader female pauses to
+wait for followers probably by emitting sex pheromones, while male
+followers engage in a restricted search (30). Physical communication is
+achieved by two types of appendages, where followers touch leaders’
+abdomens with their antennae and maxillary pulp (24) (Figure 1). These
+two appendages are different in length, with antenna being longer than
+palp. So these two could have different functions while maintaining
+movement coordination.
 
 In this study, we investigate the role of antennae for termite movement
 coordination. First, using the deep leaning automated posture tracking
@@ -133,13 +135,13 @@ resolution of 3840x2160 pix at 59.96 frames per second (FPS). In total,
 we obtained the videos of 20 females, 20 males (455x5, 458x5, 459x5,
 460x5), and 21 female-male pairs (455x5, 458x5, 459x5, 460x5 + 456x1).
 Note that we only used nest-mate pairing in our experiments, which does
-not affect tandem running behavior in this species (20). All the videos
+not affect tandem running behavior in this species (23). All the videos
 were cropped to 2000x2000 pix to only include the arena in the frame
 before the video analysis.
 
 *Posture tracking*
 
-All videos were analyzed using SLEAP v 1.4.0 (28) to estimate the
+All videos were analyzed using SLEAP v 1.4.0 (31) to estimate the
 movement of body parts of each individual. We used a 17-node skeleton:
 antenna tips (LR), antenna middle (LR), antenna base (LR), head (middle
 of mouth parts), head-pronotum boundary, pronotum-mesonotum boundary,
@@ -158,9 +160,9 @@ analysis.
 *Data analysis*
 
 We used Python to format all HDF5 files for further analysis and
-converted them into FEATHER files for analysis in R (29). We employed a
+converted them into FEATHER files for analysis in R (32). We employed a
 linear interpolation method to address missing values in the dataset
-after downsampling data into 30 FPS. After scaling all data from pixels
+after down-sampling data into 30 FPS. After scaling all data from pixels
 to mm (2000 pixels = arena size), we used a median filter with a kernel
 size of 5 to reduce noise.
 
@@ -212,7 +214,7 @@ datasets, where separated duration was response variable; separated
 distance, breakpoint category, and their interaction were explanatory
 variables; each pair was included as a random effect (random intercept).
 We obtained AIC for each breakpoint and obtained the breakpoint that
-minimized the AIC as a best breadpoint. Note that the AIC of the model
+minimized the AIC as a best breakpoint. Note that the AIC of the model
 without breakpoint was larger than this.
 
 *Statistical analysis*
@@ -220,7 +222,7 @@ without breakpoint was larger than this.
 We compared the degrees of antenna movement between sexes and across
 different contexts, including before pairing (females and males were
 observed isolated), during tandem runs with following distance being
-within antenna length, during tandem runs with following distance beting
+within antenna length, during tandem runs with following distance being
 within palp distance, separated after tandem running. For each
 individual and each context, we obtained the average angle at which
 termites moved their antenna per frame in radian. The value for right
@@ -233,12 +235,12 @@ similar LMMs but including each individual ID nested within each colony
 was included as a random effect.
 
 All LMM analyses were conducted using the lmer() function in the package
-‘lme4’ (30), we used the likelihood ratio (type II) test for
+‘lme4’ (33), we used the likelihood ratio (type II) test for
 investigating each explanatory variable’s statistical significance,
 using Anova() function in the package ‘car.’ In cases of significant
 effects with multiple levels, we ran Tukey’s post hoc test using the
-glht() function in the ‘multcomp’ package (31). We also used the
-r.squaredGLMM() function from the ‘MuMIn’ package (32) to calculate
+glht() function in the ‘multcomp’ package (34). We also used the
+r.squaredGLMM() function from the ‘MuMIn’ package (35) to calculate
 marginal and conditional R² values for our LMMs to obtain effect sizes.
 
 *Antenna removal*
@@ -293,7 +295,7 @@ We analyzed the data of *C. formosanus* in the same way as *R. speratus*
 described above. We also compared the duration of tandem running (the
 time while following distance of partners was within the antenna length)
 using the mixed-effects Cox model (coxme() function in the ‘coxme’
-package in R (33)), with species as a fixed effect and pair id as a
+package in R (36)), with species as a fixed effect and pair id as a
 random effect.
 
 **Results**
@@ -317,8 +319,8 @@ antenna. Once they lost contact with the palps, males sped up to catch
 up with the female, and females slow down. This speed regulation is
 stronger in males than females, indicating males more actively adjust
 their movement to coordinate motion with females. These observations are
-consistent with previous studies on descriptive observations (21) or
-only focusing on the body centers for tracking (20, 22, 34). However,
+consistent with previous studies on descriptive observations (24) or
+only focusing on the body centers for tracking (23, 25, 37). However,
 our analysis quantitatively showed that termites movement coordination
 is clearly regulated by tactile communications, based on the touching
 ranges of their appendages.
@@ -364,7 +366,7 @@ Antenna movement patterns were clearly associated with different phrases
 of tandem running in both females and males, where we found sex
 difference in each phrase (LMM, *P* \< 0.05) and across phrases (Fig.
 2AD). Before pairing with a mating partner, both females and males
-actively move to look for a mating partner (Fig. 2A) (27). During this
+actively move to look for a mating partner (Fig. 2A) (30). During this
 phase, both females and males move their antennae while sensing the
 environments, where males move their antennae more than females although
 small effect size (LMM, χ<sup>2</sup><sub>1</sub> = 4.30, *P* = 0.038,
@@ -411,10 +413,10 @@ Termites lacking antennae greatly discounted their following ability.
 First males without antenna at all did not show any following behavior
 (0/17), where a few pairs show occational reversed tandem run with the
 female following the male (2/17). This reversed tandem runs should be
-technically possible as females show female-female tandem runs (20, 26),
-although never been observed in many efforts of the tandem observations
-on this species (20, 22, 26, 27, 36). Note that this reversed tandem
-runs were unstable and did not last long.
+technically possible as females show female-female tandem runs in this
+species (23, 29), although never been observed in many efforts of the
+tandem observations on this species (23, 25, 29, 30, 38). Note that this
+reversed tandem runs were unstable and did not last long.
 
 In males without one antenna, only two pairs showed tandem runs for more
 than 50% of observation period (2/15; Fig. 3A). Males with a half-cut
@@ -509,87 +511,104 @@ movements LMM, χ<sup>2</sup><sub>1</sub> = 195.1, *P* \< 0.001,
 
 In blind animals without distant signaling channels, partners need to
 keep physical contact to maintain cohesion while movement coordination.
-We showed tandem running termites use two appendges (palp and antenna)
-to loosely maintain physical contact during movement coordination, where
-partners adjust their movements according to sensing status (Fig. 1, 4).
-First, termites use palps as the aiming maintenance distance between
-partners, where they accereleted or decereleted their movements
-according to the palp contacts. In this sense, palps work like a
-suspension system coupling two trains, where they are important for
+We showed that tandem running termites use two appendages (palp and
+antenna) to loosely maintain physical contact during movement
+coordination, where partners adjust their movements according to sensing
+status (Fig. 1, 4). First, termites use palps as the aiming maintenance
+distance between partners, where they accelerated or decelerated their
+movements according to the palp contacts. In this sense, palps work like
+a suspension system coupling two trains, where they are important for
 smooth operation but not essential for moving together. This function is
 consistent with previous observations that removing palps have smaller
-impacts than removing antenna for tandem running (21). Second, antennae,
+impacts than removing antenna for tandem running (24). Second, antennae,
 on the other hand, play essential role for movement coordination for
-active sensing. ===. In this sense, longer appendages lead to better
-movement coordination, and many species with contact-based collective
-motion have long antennae (refs).
+active sensing as males without antennae cannot follow females. In
+contact ranges, followers stabilize their antennae to ensure continued
+contact. Followers then actively moved antennae as they are separated
+for searching and sensing. These results indicate that longer appendages
+lead to better movement coordination, explaining that many species with
+contact-based collective motion have long appendages (12, 15, 16).
 
 Among blind insects, thigmotaxis is one of the commonly used movement
-mechanisms based on tactile information (refs). Studies on cockroaches
-show that insects use antennae for active tactile sensing for localizing
-and moving towards the objects (ref). During this process, cockroaches
-keep touching the objects while moving towards it; especially, when the
-object located at the front, they touch it by inward approach (ref).
-Also, when cockroaches exhibit wall following behavior, \~\~~. Our study
-implies that termite followers use a similar mechanism to thigmotaxis
-for tandem running. Male followers used antennae distinguishably during
-tandem runs by keep touching females. Given that thigmotaxis and
-wall-following is widely observed across a wide range of termite
-lineages, including ~ (), ~ (), and ~ (), and cockroaches, termites
-evolutionary reuse the wall-following behavioral mechanism as a
-preadaptation trait.
+mechanisms based on tactile information (39–41). Studies on cockroaches
+show that they use antennae for active tactile sensing for localizing
+and moving towards the objects (42, 43). During this process,
+cockroaches keep touching the objects while moving towards it;
+especially, when the object located at the front, they touch it by
+inward approach (42) or keeping it between two antennae (43). Also, when
+cockroaches exhibit wall following behavior, they use their antennae to
+sense the wall and control their movement to maintain the distance
+(44–46). Our study implies that termite followers use a similar
+mechanism of thigmotaxis for tandem running. Male followers used
+antennae distinguishably during tandem runs by touching female followers
+in inward directions and maintaining them in the middle. This mechanism
+can tell the moving direction of the leaders, where if sharp turn of the
+leaders results in loss of one antenna contact, follower can process to
+turning direction by forwarding antenna with contact. Given that
+thigmotaxis and wall-following is widely observed across a wide range of
+cockroaches (ref), include most termite lineages (47, 48), termites
+might evolutionary reuse the wall-following behavioral mechanism as a
+preadaptation trait for tandem running coordination.
 
-Our comparison between R. speratus and C. formosanus shows that these
-two species use tactile communication similarly. This is contrast with
-their different chemical use, where
+Our comparison between *R. speratus* and *C. formosanus* shows that
+these two species use tactile communication similarly (Fig. 1, 4),
+suggesting that they preliminary rely on contact signals and do not use
+long distance communication during movement coordination. In
+*Reticulitermes* termites, when a pair is completely separated, female
+leaders pause for a long period (30) and engage in calling behavior
+perhaps to emit sex pheromones to attract strayed male partner (49, 50).
+In contrast, the sex pheromones of *C. formosanus* work as contact
+pheromones (24, 51), and females do not pause for long compared to *R.
+speratus* upon accidental separation (30) with limited calling behavior
+(24, 51). Accordingly, a previous study with a larger arena showed that
+it took longer for *C. formosanus* than *R. speratus* to get reunion
+once they are accidentally separated (30). Note that we did not observe
+this difference in this study, perhaps due to smaller arena size to
+obtain higher qualitied videos. Thus, these two species use distinct
+behaviors for communicating with a partner who is in a longer distance,
+contrasting with similar coordinated mechanisms in a shorter distance.
 
-Proximate causes of the diversity of tandem stability. R speratus was
-more stable than other these two species. Evolution of movement
-coordination.
+Our results also highlight similarities and differences between
+visual-based movement coordination and tactile-based tandem
+coordination. For example, behavioral models of vision-based collective
+motion often consider long-range attraction and short-range repulsion
+described by the interactive zones with different radiuses (52–54). In
+these models, agents interact with neighbors quantitatively based on the
+estimation of pairwise distances between neighboring individuals, using
+long range signaling mechanisms. In case of termites, although they do
+not use visions for communications, we found that they have multiple
+regions similar to long-range attraction and short-range repulsion; when
+partners are within the palp distance, they get more distance, while
+when partners are more than palp but within antenna distance, they
+shorten their distances. The distance estimation mechanisms should be
+distinct from visual communication, as shown in physical model for
+robotic antennae (44, 55) requiring further work on the model of
+contact-based movement coordination.
 
-Pheromone difference. (sex difference in antenna movement when they are
-solo)
-
-Comparison with the results of ants? Is there any study in ants? Other
-blind animals?
-
-Our results highlight similarities and differences between visual-based
-movement coordination and tactile-based tandem coordination. For
-example, a classic model of collective motion is the zone model (e.g.,
-(37–39)), where agents interact with neighbors differently based on
-distance; e.g., when the neighbors is too close, agents take distance to
-avoid collisions, while when the neighbor is far, agents come closer.
-This requires the estimation of pairwise distances between neighboring
-individuals based on the visual cues. Termites do not use visions for
-communications; however, we found that they do have multiple regions for
-communications.
-
-One difference is not based on distance in a quantitative way, but here
-more like 0/1 inputs if they could touch or not with different
-appendages. Such a system could contribute to development of models
-requiring low sensory inputs.
-
-In conclusion, tandem run looks easy teamwork.
+Tandem running behavior looks easy teamwork with two individuals are
+just moving together by maintaining physical contacts. However,
+proximately, leaders and followers regulate their movements in a fine
+scale according to the states of physical contact between them.
+Theoretical understanding of such movement coordination is lacking
+compared to other forms of collective behavior. Although several studies
+modeled tandem running recruitment in ants by using simulation model
+(56–59) or kilobots platform (60), none of them incorporates movement
+coordination aspects. Our study provides the baseline information of
+contact-based movement coordination by quantifying termite tandem runs,
+which could be expanded to multiple individual systems through modeling.
 
 **Acknowledgment**
 
-Aoi Mizumoto
-
-Kensei Kikuchi
-
-Taisuke Kanao
-
-Nakazono
-
-Member of the computational neurology unit at OIST
-
-**Funding**
+We thank Aoi Mizumoto for the help during video analysis, Kensei Kikuchi
+for help during sampling termites. We also thank the members of the
+computational neurology unit at OIST for helpful discussion.
 
 This study is supported by a JSPS (Japan Society for the Promotion of
 Science) Research Fellowship for Young Scientists CPD (Cross-border Post
 Doctorate) (20J00660) to N.M., a Grant-in-Aid for Early-Career
-Scientists (21K15168) to N.M., IPSF fellowship from OIST to N.M., and
-OIST core funding.
+Scientists (21K15168) to N.M., IPSF fellowship from OIST to N.M., OIST
+core funding, and USDA National Institute of Food and Agriculture, Hatch
+projects number 7007938.
 
 **References**
 
@@ -622,128 +641,214 @@ America* **108**, 18720–18725 (2011).
 coordinated movement. *Journal of Experimental Biology* 2971–2983
 (2016). https://doi.org/10.1242/jeb.129411.
 
-8\. S. Camazine, Self-organizing pattern formation on the combs of honey
-bee colonies. *Behavioral Ecology and Sociobiology* **28**, 61–76
-(1991).
+8\. S. Camazine, *et al.*, *Self-organization in Biological Systems*
+(NJ: Princeton University Press, 2001).
 
 9\. N. T. Ouellette, A physics perspective on collective animal
 behavior. *Phys. Biol.* **19**, 021004 (2022).
 
-10\. P. Collard, Processionary Caterpillars at the Edge of Complexity.
+10\. M. J. Steinbauer, Thigmotaxis maintains processions of late-instar
+caterpillars of Ochrogaster lunifer. *Physiological Entomology* **34**,
+345–349 (2009).
+
+11\. P. Collard, Processionary Caterpillars at the Edge of Complexity.
 *Artificial Life* **30**, 171–192 (2024).
 
-11\. T. D. Fitzgerald, A. Pescador-Rubio, The Role of Tactile and
+12\. T. D. Fitzgerald, A. Pescador-Rubio, The Role of Tactile and
 Chemical Stimuli in the Formation and Maintenance of the Processions of
 the Social Caterpillar Hylesia lineata (Lepidoptera: Saturniidae).
 *Journal of Insect Behavior* **15**, 659–674 (2002).
 
-12\. M. Uemura, L. E. Perkins, M. P. Zalucki, A. Battisti, Movement
+13\. M. Uemura, L. E. Perkins, M. P. Zalucki, A. Battisti, Movement
 behaviour of two social urticating caterpillars in opposite hemispheres.
 *Mov Ecol* **8**, 4 (2020).
 
-13\. W. Herrnkind, Queuing Behavior of Spiny Lobsters. *Science*
+14\. T. D. Fitzgerald, A. Pescador-Rubio, M. T. Turna, J. T. Costa,
+Trail Marking and Processionary Behavior of the Larvae of the Weevil
+Phelypera distigma (Coleoptera: Curculionidae). *Journal of Insect
+Behavior* **17**, 627–646 (2004).
+
+15\. W. Herrnkind, Queuing Behavior of Spiny Lobsters. *Science*
 **164**, 1425–1427 (1969).
 
-14\. J. Vannier, *et al.*, Collective behaviour in 480-million-year-old
+16\. J. Vannier, *et al.*, Collective behaviour in 480-million-year-old
 trilobite arthropods from Morocco. *Scientific Reports* **9**, 1–10
 (2019).
 
-15\. E. L. Franklin, The journey of tandem running: The twists, turns
+17\. X. G. Hou, D. J. Siveter, R. J. Aldridge, D. J. Siveter, Collective
+behavior in an early Cambrian arthropod. *Science* **322**, 224 (2008).
+
+18\. E. L. Franklin, The journey of tandem running: The twists, turns
 and what we have learned. *Insectes Sociaux* **61**, 1–8 (2014).
 
-16\. N. Mizumoto, C. R. Reid, Ant and termite collective behavior:
+19\. N. Mizumoto, C. R. Reid, Ant and termite collective behavior:
 Group‐level similarity arising from individual‐level diversity.
 *Ecological Research* 1440-1703.12510 (2024).
 https://doi.org/10.1111/1440-1703.12510.
 
-17\. V. Trianni, M. Dorigo, Self-organisation and communication in
+20\. V. Trianni, M. Dorigo, Self-organisation and communication in
 groups of simulated and physical robots. *Biol Cybern* **95**, 213–231
 (2006).
 
-18\. T. J. Prescott, M. E. Diamond, A. M. Wing, Active touch sensing.
+21\. T. J. Prescott, M. E. Diamond, A. M. Wing, Active touch sensing.
 *Philosophical Transactions of the Royal Society B: Biological Sciences*
 (2011). https://doi.org/10.1098/rstb.2011.0167.
 
-19\. W. L. Nutting, “Flight and colony foundation.” in *Biology of
+22\. W. L. Nutting, “Flight and colony foundation.” in *Biology of
 Termites*, K. Krishna, F. M. Weesner, Eds. (Academic Press, 1969), pp.
 233–282.
 
-20\. N. Mizumoto, T. Bourguignon, N. W. Bailey, Ancestral sex-role
+23\. N. Mizumoto, T. Bourguignon, N. W. Bailey, Ancestral sex-role
 plasticity facilitates the evolution of same-sex sexual behavior.
 *Proceedings of the National Academy of Sciences of the United States of
 America* **119**, e2212401119 (2022).
 
-21\. A. K. Raina, J. M. Bland, J. C. Dickens, Y. I. Park, B. Hollister,
+24\. A. K. Raina, J. M. Bland, J. C. Dickens, Y. I. Park, B. Hollister,
 Premating behavior of dealates of the Formosan subterranean termite and
 evidence for the presence of a contact sex pheromone. *Journal of Insect
 Behavior* **16**, 233–245 (2003).
 
-22\. N. Mizumoto, T. Bourguignon, Light alters activity but does not
+25\. N. Mizumoto, T. Bourguignon, Light alters activity but does not
 disturb tandem coordination of termite mating pairs. *Ecological
 Entomology* een.13209 (2022). https://doi.org/10.1111/een.13209.
 
-23\. C. Bordereau, J. M. Pasteels, “Pheromones and chemical ecology of
+26\. C. Bordereau, J. M. Pasteels, “Pheromones and chemical ecology of
 dispersal and foraging in termites” in *Biology of Termites: A Modern
 Synthesis*, D. E. Bignell, Y. Roisin, N. Lo, Eds. (Springer Netherlands,
 2011), pp. 279–320.
 
-24\. Y. Mitaka, T. Akino, A review of termite pheromones: multifaceted,
+27\. Y. Mitaka, T. Akino, A review of termite pheromones: multifaceted,
 context-dependent, and rational chemical communications. *Frontiers in
 Ecology and Evolution* **8**, 595614 (2021).
 
-25\. G. Li, X. Zou, C. Lei, Q. Huang, Antipredator behavior produced by
+28\. G. Li, X. Zou, C. Lei, Q. Huang, Antipredator behavior produced by
 heterosexual and homosexual tandem running in the termite
 *Reticulitermes chinensis* (Isoptera: Rhinotermitidae). *Sociobiology*
 **60**, 198–203 (2013).
 
-26\. K. Matsuura, E. Kuno, T. Nishida, Homosexual Tandem Running as
+29\. K. Matsuura, E. Kuno, T. Nishida, Homosexual Tandem Running as
 Selfish Herd in *Reticulitermes speratus*: Novel Antipredatory Behavior
 in Termites. *Journal of Theoretical Biology* **214**, 63–70 (2002).
 
-27\. N. Mizumoto, S. Dobata, Adaptive switch to sexually dimorphic
+30\. N. Mizumoto, S. Dobata, Adaptive switch to sexually dimorphic
 movements by partner-seeking termites. *Science Advances* **5**,
 eaau6108 (2019).
 
-28\. T. D. Pereira, *et al.*, SLEAP: A deep learning system for
+31\. T. D. Pereira, *et al.*, SLEAP: A deep learning system for
 multi-animal pose tracking. *Nature Methods* **19**, 486–495 (2022).
 
-29\. R Core Team, R: A language and environment for statistical
+32\. R Core Team, R: A language and environment for statistical
 computing. (2023). Deposited 2023.
 
-30\. D. M. Bates, M. Maechler, Package “lme4” Linear Mixed-Effects
+33\. D. M. Bates, M. Maechler, Package “lme4” Linear Mixed-Effects
 Models using “Eigen” and S4. *Journal of Statistical Software ·* (2015).
 
-31\. T. Hothorn, Multcomp: Simultaneous inference in general parametric
+34\. T. Hothorn, Multcomp: Simultaneous inference in general parametric
 models. *R package version* **1**, 4 (2020).
 
-32\. K. Bartoń, MuMIn: Multi-Model Inference. (2024). Deposited 22 June
+35\. K. Bartoń, MuMIn: Multi-Model Inference. (2024). Deposited 22 June
 2024.
 
-33\. T. M. Therneau, coxme: mixed effects Cox models. (2015). Deposited
+36\. T. M. Therneau, coxme: mixed effects Cox models. (2015). Deposited
 2015.
 
-34\. G. Valentini, N. Mizumoto, S. C. Pratt, T. P. Pavlic, S. I. Walker,
+37\. G. Valentini, N. Mizumoto, S. C. Pratt, T. P. Pavlic, S. I. Walker,
 Revealing the structure of information flows discriminates similar
 animal social behaviors. *eLife* **9**, e55395 (2020).
 
-35\. N. Mizumoto, A. Rizo, S. C. Pratt, T. Chouvenc, Termite males
-enhance mating encounters by changing speed according to density.
-*Journal of Animal Ecology* **89**, 2542–2552 (2020).
-
-36\. N. Mizumoto, N. Nagaya, R. Fujisawa, Wasted Efforts Impair Random
+38\. N. Mizumoto, N. Nagaya, R. Fujisawa, Wasted Efforts Impair Random
 Search Efficiency and Reduce Choosiness in Mate-Pairing Termites. *The
 American Naturalist* 000–000 (2024). https://doi.org/10.1086/732877.
 
-37\. I. D. Couzin, J. Krause, R. James, G. D. Ruxton, N. R. Franks,
-Collective memory and spatial sorting in animal groups. *Journal of
-Theoretical Biology* **218**, 1–11 (2002).
+39\. J. Basil, D. Sandeman, Crayfish (Cherax destructor) use Tactile
+Cues to Detect and Learn Topographical Changes in Their Environment.
+*Ethology* **106**, 247–259 (2000).
 
-38\. I. Aoki, A simulation study on the schooling mechanism in fish.
+40\. E. R. Hunt, *et al.*, Ants show a leftward turning bias when
+exploring unknown nest sites. *Biology Letters* **10**, 20140945 (2014).
+
+41\. J. Okada, Cockroach antennae. *Scholarpedia* **4**, 6842 (2009).
+
+42\. J. Okada, Y. Toh, Active tactile sensing for localization of
+objects by the cockroach antenna. *J Comp Physiol A* **192**, 715–726
+(2006).
+
+43\. J. Okada, Y. Toh, The role of antennal hair plates in object-guided
+tactile orientation of the cockroach (Periplaneta americana). *J Comp
+Physiol A* **186**, 849–857 (2000).
+
+44\. J.-M. Mongeau, A. Demir, J. Lee, N. J. Cowan, R. J. Full,
+Locomotion- and mechanics-mediated tactile sensing: antenna
+reconfiguration simplifies control during high-speed navigation in
+cockroaches. *Journal of Experimental Biology* **216**, 4530–4541
+(2013).
+
+45\. J. M. Camhi, E. N. Johnson, High-frequency steering maneuvers
+mediated by tactile cues: antennal wall-following in the cockroach.
+*Journal of Experimental Biology* **202**, 631–643 (1999).
+
+46\. N. J. Cowan, J. Lee, R. J. Full, Task-level control of rapid wall
+following in the American cockroach. *Journal of Experimental Biology*
+**209**, 1617–1629 (2006).
+
+47\. H. Shimoji, N. Mizumoto, K. Oguchi, S. Dobata, Caste-biased
+locomotor activities in isolated termites. *Physiological Entomology*
+**45**, 50–59 (2019).
+
+48\. O. Miramontes, O. DeSouza, L. R. Paiva, A. Marins, S. Orozco, Lévy
+flights and self-similar exploratory behaviour of termite workers:
+beyond model fitting. *PloS one* **9**, e111183 (2014).
+
+49\. F. M. Weesner, The Biology of Colony Foundation in
+\<i\>Reticulitermes hesperus\<i\> Banks. *University of California
+Publications in Zoiiwgy* **61**, 253–314 (1956).
+
+50\. H. Buchli, Les tropismes lors de la pariade des imagos de
+Reticulitermes lucifugus R. (I). *Vie Milieu* **11**, 308–315 (1960).
+
+51\. T. Chouvenc, D. Sillam-Dussès, A. Robert, Courtship behavior
+confusion in two subterranean termite species that evolved in allopatry
+(Blattodea, Rhinotermitidae, *Coptotermes*). *Journal of Chemical
+Ecology* **46**, 461–474 (2020).
+
+52\. I. Aoki, A simulation study on the schooling mechanism in fish.
 *Bulletin of the Japanese Society of Scientific Fisheries* **48(8)**,
 1081–1088 (1982).
 
-39\. C. W. Reynolds, Flocks, herds and schools: A distributed behavioral
+53\. C. W. Reynolds, Flocks, herds and schools: A distributed behavioral
 model. *ACM SIGGRAPH Computer Graphics* **21**, 25–34 (1987).
+
+54\. I. D. Couzin, J. Krause, R. James, G. D. Ruxton, N. R. Franks,
+Collective memory and spatial sorting in animal groups. *Journal of
+Theoretical Biology* **218**, 1–11 (2002).
+
+55\. J.-M. Mongeau, *et al.*, Mechanical processing via passive dynamic
+properties of the cockroach antenna can facilitate control during rapid
+running. *Journal of Experimental Biology* **217**, 3333–3345 (2014).
+
+56\. N. Goy, S. M. Glaser, C. Grüter, The adaptive value of tandem
+communication in ants: Insights from an agent-based model. *Journal of
+Theoretical Biology* **526**, 110762 (2021).
+
+57\. F. Abramov, *et al.*, Tandem Running Algorithm with Route Selection
+in *2024 IEEE 7th International Conference on Actual Problems of
+Unmanned Aerial Vehicles Development (APUAVD)*, (2024), pp. 298–303.
+
+58\. F. Abramov, *et al.*, Robot Teamwork: Active and Passive Search
+Algorithms. Separate Issues of Management in Swarm Robotics in *2024
+IEEE 17th International Conference on Advanced Trends in
+Radioelectronics, Telecommunications and Computer Engineering (TCSET)*,
+(2024), pp. 454–457.
+
+59\. F. Abramov, O. Andreieva, O. Andreiev, T. Diachenko, I. Maksymenko,
+Adaptation of the Tandem Running Algorithm to Control a Robot Swarm in
+*2022 IEEE 3rd KhPI Week on Advanced Technology (KhPIWeek)*, (2022), pp.
+1–4.
+
+60\. N. Ellis, *et al.*, Testing the reality gap with kilobots
+performing two ant-inspired foraging behaviours. \[Preprint\] (2024).
+Available at: http://biorxiv.org/lookup/doi/10.1101/2024.06.02.596655
+\[Accessed 11 June 2024\].
 
 <img src="media/image5.png" style="width:4.5in;height:3.50322in" />
 

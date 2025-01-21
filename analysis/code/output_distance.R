@@ -572,13 +572,15 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
     df <- arrow::read_feather("data_fmt/antenna_angle_Ret-spe_control_FM_20_df.feather")
     df_list <- data_prep("Ret-spe", df)
     df_tan_rs <- df_list[[4]]
+    df_sep_rs <- df_list[[2]]
     
     df <- arrow::read_feather("data_fmt/antenna_angle_Cop-for_control_FM_20_df.feather")
     df_list <- data_prep("Cop-for", df)
     df_tan_cf <- df_list[[4]]
+    df_sep_cf <- df_list[[2]]
     
     df_tan <- rbind(data.frame(df_tan_cf, species = "Cf"),
-                    data.frame(df_sep_sum, species = "Rs"))
+                    data.frame(df_tan_rs, species = "Rs"))
     
     r<-survfit(Surv((tan_duration)) ~ species, type = "kaplan-meier", data=df_tan)
     ggsurvplot(fit = r, data = df_tan,
@@ -588,6 +590,19 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
                xlab="Time (min)", ggtheme = theme_bw()  + theme(aspect.ratio = 0.75))
     
     m <- coxme(Surv(tan_duration) ~ species + (1|video), data = df_tan)
+    Anova(m)
+    
+    df_sep <- rbind(data.frame(df_sep_cf, species = "Cf"),
+                    data.frame(df_sep_rs, species = "Rs"))
+    
+    r<-survfit(Surv((total_time)) ~ species, type = "kaplan-meier", data=df_sep)
+    ggsurvplot(fit = r, data = df_sep,
+               pval = F, pval.method = TRUE,
+               risk.table = F, conf.int = FALSE,
+               ncensor.plot = FALSE, size = 1, linetype = 1:3,
+               xlab="Time (min)", ggtheme = theme_bw()  + theme(aspect.ratio = 0.75))
+    
+    m <- coxme(Surv(total_time) ~ species + (1|video), data = df_sep)
     Anova(m)
 
   }
