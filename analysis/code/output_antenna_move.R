@@ -212,31 +212,41 @@
     df_antenna_move_stat$colony <- factor(df_antenna_move_stat$colony)
     
     df_antenna_move_stat <- df_antenna_move_stat %>%
-      group_by(video, sex, tandem, treat, colony) %>%
+      group_by(video, sex, RL, tandem, treat, colony) %>%
       summarize(antenna_move = mean(antenna_move), .groups = "drop")
     
     
     # comp sex difference across phases
-    r <- lmer(antenna_move ~ sex + (1|colony), 
+    r <- lmer(antenna_move ~ sex + (1|colony/video), 
               data = subset(df_antenna_move_stat, tandem == "solo"))
     Anova(r)
     r.squaredGLMM(r)
-
-    r <- lmer(antenna_move ~ sex + (1|colony), 
+    qqnorm(resid(r))
+    qqline(resid(r))
+    
+    
+    r <- lmer(antenna_move ~ sex + (1|colony/video), 
               data = subset(df_antenna_move_stat, tandem == "tandem1"))
     Anova(r)
     r.squaredGLMM(r)
+    qqnorm(resid(r))
+    qqline(resid(r))
     
-    r <- lmer(antenna_move ~ sex + (1|colony), 
+    
+    r <- lmer(antenna_move ~ sex + (1|colony/video), 
               data = subset(df_antenna_move_stat, tandem == "tandem2"))
     Anova(r)
     r.squaredGLMM(r)
     
-    r <- lmer(antenna_move ~ sex + (1|colony), 
+    qqnorm(resid(r))
+    qqline(resid(r))
+    
+    r <- lmer(antenna_move ~ sex + (1|colony/video), 
               data = subset(df_antenna_move_stat, tandem == "sep"))
     Anova(r)
     r.squaredGLMM(r)
-    
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     # comparison wthin sex
     r <- lmer(antenna_move ~ tandem + (1|colony) + (1|colony:video), 
@@ -245,11 +255,17 @@
     r.squaredGLMM(r)
     summary(glht(r, linfct = mcp(tandem = "Tukey")))
     
+    qqnorm(resid(r))
+    qqline(resid(r))
+    
     r <- lmer(antenna_move ~ tandem + (1|colony) + (1|colony:video), 
               data = subset(df_antenna_move_stat, sex == "F"))
     Anova(r)
     r.squaredGLMM(r)
     summary(glht(r, linfct = mcp(tandem = "Tukey")))
+    qqnorm(resid(r))
+    qqline(resid(r))
+    
   }
 }
 # -------------------------------------------------------------------------------- #
@@ -606,31 +622,44 @@
     r.squaredGLMM(r)
     summary(glht(r, linfct = mcp(treat = "Tukey")))
     
+    qqnorm(resid(r))
+    qqline(resid(r))
+    
     # comp antenna, L-antenna, when tandem
     r <- lmer(antenna_move ~ treat + (1|colony), 
               data=subset(df_antenna_move_stat, tandem == "tandem1" & RL == "L" & sex == "M"))
     Anova(r)
     r.squaredGLMM(r)
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     r <- lmer(antenna_move ~ treat + (1|colony), 
               data=subset(df_antenna_move_stat, tandem == "tandem2" & RL == "L" & sex == "M"))
     Anova(r)
     r.squaredGLMM(r)
     
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     # comp antenna, R-antenna, when separated
     r <- lmer(antenna_move ~ treat + (1|colony), 
               data=subset(df_antenna_move_stat, tandem == "sep" & RL == "R" & sex == "M"))
     Anova(r)
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     # comp antenna, R-antenna, when tandem
     r <- lmer(antenna_move ~ treat + (1|colony), 
               data=subset(df_antenna_move_stat, tandem == "tandem1" & RL == "R" & sex == "M"))
     Anova(r)
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     r <- lmer(antenna_move ~ treat + (1|colony), 
               data=subset(df_antenna_move_stat, tandem == "tandem2" & RL == "R" & sex == "M"))
     Anova(r)
+    qqnorm(resid(r))
+    qqline(resid(r))
     
   }
 }
@@ -786,21 +815,29 @@
               data = subset(df_antenna_move_stat, tandem == "solo"))
     Anova(r)
     r.squaredGLMM(r)
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     r <- lmer(antenna_move ~ sex + (1|video), 
               data = subset(df_antenna_move_stat, tandem == "tandem1"))
     Anova(r)
     r.squaredGLMM(r)
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     r <- lmer(antenna_move ~ sex + (1|video), 
               data = subset(df_antenna_move_stat, tandem == "tandem2"))
     Anova(r)
     r.squaredGLMM(r)
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     r <- lmer(antenna_move ~ sex + (1|video), 
               data = subset(df_antenna_move_stat, tandem == "sep"))
     Anova(r)
     r.squaredGLMM(r)
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     
     # comparison wthin sex
@@ -809,12 +846,17 @@
     Anova(r)
     r.squaredGLMM(r)
     summary(glht(r, linfct = mcp(tandem = "Tukey")))
+    qqnorm(resid(r))
+    qqline(resid(r))
     
     r <- lmer(antenna_move ~ tandem + (1|video), 
               data = subset(df_antenna_move_stat, sex == "F"))
     Anova(r)
     r.squaredGLMM(r)
     summary(glht(r, linfct = mcp(tandem = "Tukey")))
+    qqnorm(resid(r))
+    qqline(resid(r))
+    
   }
   
 }

@@ -7,11 +7,13 @@
   library(viridis)
   library(survival)
   library(survminer)
+  library(stringr)
   
   library(coxme)
   library(multcomp)
   library(car)
   library(lme4)
+  library(MuMIn)
   
   load("data_fmt/df_antenna_length.rda")
   load("data_fmt/df_palp_length.rda")
@@ -182,7 +184,8 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
       df_sum_temp <- data.frame(
         video = unique(df$video),
         species, experiments, antenna, reverse,
-        tandem_prop = tapply(df$tandem, df$video, sum)/length(unique(df$frame))
+        tandem_prop = tapply(df$tandem, df$video, sum)/length(unique(df$frame)),
+        m_speed = tapply(df$mspeed, df$video, mean, na.rm=T)
       )
       
       tandem_pair <- unique(df$video)[
@@ -195,19 +198,6 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
         for(i_video in videos){
           df_temp <- subset(df, video == i_video)
           tandem = df_temp$tandem
-          tandem.smoothing <- function(vec, min.sec){ 
-            if(sum(vec)>0){
-              timing <- which(vec)[c(T, diff(which(vec))>1)]
-              end    <- which(vec)[c(diff(which(vec))>1,T)]
-              for(fi in 1:length(timing)){
-                if(length( vec[timing[fi]:end[fi]]) < min.sec ){
-                  vec[timing[fi]:end[fi]] <- F
-                }
-              }
-            }
-            return(vec)
-          }
-          tandem <- tandem.smoothing(tandem, fps * 2)
           if(sum(tandem)>0){
             tan.end <- which(tandem)[c(diff(which(tandem))>1,T)]
             tan.sta <- which(tandem)[c(T, diff(which(tandem))>1)]
@@ -223,6 +213,15 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
             for(i_s in 1:length(sep_sta)){
               sep_dis <- c(sep_dis, max(df_temp[(sep_sta[i_s]):sep_end[i_s], ]$fTip_mHead_dis))
             }
+
+            leader_moved <- NULL
+            for(i_s in 1:length(tan.sta)){
+              if(reverse){
+                leader_moved <- c(leader_moved, sum(df_temp[(tan.sta[i_s]):tan.end[i_s], ]$mspeed))
+              } else{
+                leader_moved <- c(leader_moved, sum(df_temp[(tan.sta[i_s]):tan.end[i_s], ]$fspeed))
+              }
+            }
             
             # data summarize  
             df_tandem_temp <- data.frame(
@@ -232,7 +231,8 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
               antenna,
               reverse,
               tan_duration = tan_duration * 6/30,
-              tan_cens
+              tan_cens,
+              leader_moved
             )
             df_tandem <- rbind(df_tandem, df_tandem_temp)
             
@@ -293,6 +293,16 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
     df_sep <- rbind(df_sep, df_list[[3]])
   }
   
+  ggplot(subset(df_sum, experiments == "antenna" & !reverse), aes(x = antenna, y = m_speed))+
+    geom_point()
+  df_sum$colony <- str_split_fixed(df_sum$video, "_", 5)[,4]
+  r <- lmer(m_speed ~ antenna + (1|colony), data = subset(df_sum, experiments == "antenna" & !reverse))
+  Anova(r)
+  summary(glht(r, linfct = mcp(antenna = "Tukey")))
+  
+  qqnorm(residuals(r))
+  qqline(residuals(r))
+  
   # tandem stability
   {
     df_temp <- subset(df_tandem, experiments == "antenna" & !reverse)
@@ -347,6 +357,38 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
     df_temp$antenna <- factor(df_temp$antenna)
     m <- coxme(Surv(sep_duration) ~ antenna + (1|name), data = df_temp)
     Anova(m)
+    
+    #
+    df_temp1 <- subset(df_tandem, experiments == "antenna" & antenna == "00" & reverse)
+    df_temp2 <- subset(df_tandem, experiments == "antenna" & !reverse)
+    
+    max(df_temp1$tan_duration)
+    max(df_temp1$leader_moved)
+    
+    tapply(df_temp2$leader_moved, df_temp2$antenna, max)
+    tapply(df_temp2$tan_duration, df_temp2$antenna, max)
+    
+    mean(df_temp1$leader_moved/df_temp1$tan_duration)
+    tapply(df_temp2$leader_moved/df_temp2$tan_duration, df_temp2$antenna, mean)
+    
+    
+    df_temp <- rbind(df_temp1, df_temp2)
+    max_moved_dis <- tapply(df_temp$leader_moved, df_temp$name, max)
+    videos <- names(max_moved_dis)
+    df_temp_stat <- data.frame(
+      videos, max_moved_dis, 
+      treat = str_split_fixed(videos, "_", 5)[,3],
+      colony = str_split_fixed(videos, "_", 5)[,4]
+    )
+    
+    r <- lmer(max_moved_dis ~ treat + (1|colony), data = df_temp_stat)
+    Anova(r)
+    r.squaredGLMM(r)
+    
+    qqnorm(residuals(r))
+    qqline(residuals(r))
+    
+    
   }
 }
 # -------------------------------------------------------------------------------- #
@@ -466,6 +508,12 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
     r_squared_above <- r.squaredGLMM(model_above)
     Anova(model_below)
     Anova(model_above)
+    
+    qqnorm(residuals(model_below))
+    qqline(residuals(model_below))
+    
+    qqnorm(residuals(model_above))
+    qqline(residuals(model_above))
     
     x1 <- c(best_breakpoint, max(df_sep_sum$log_max_sep_dis))
     y1 <- r$coefficients[1] + r$coefficients[2] * x1
@@ -647,6 +695,64 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
            y = "Speed (mm/sec)", title = "")
     ggsave("output/Ret-spe_speed.pdf", width = 3, height = 3)
     
+    ggplot(subset(df, fTip_mHead_dis <= 10))+
+      geom_vline(xintercept = antenna_length["Ret-spe"]) + 
+      geom_vline(xintercept = palp_length["Ret-spe"]) +
+      geom_point(aes(x = fTip_mHead_dis, y = fspeed*30), col=viridis(2)[2], alpha = 0.2)+
+      #stat_smooth(aes(x = fTip_mHead_dis, y = mspeed*30), col=viridis(2)[1])+
+      coord_cartesian(ylim = c(0, 50))+
+      theme_classic()+
+      labs(x = "Leader-follower distance (mm)",
+           y = "Speed (mm/sec)", title = "")
+    
+    ggplot(subset(df, fTip_mHead_dis <= 10))+
+      geom_vline(xintercept = antenna_length["Ret-spe"]) + 
+      geom_vline(xintercept = palp_length["Ret-spe"]) +
+      geom_point(aes(x = fTip_mHead_dis, y = fspeed*30), col=viridis(2)[2], alpha = 0.2, size = 0.1)+
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = fspeed * 30),
+        fun.data = function(x) {
+          m <- mean(x)
+          s <- sd(x)
+          data.frame(y = m, ymin = m - s, ymax = m + s)
+        },
+        geom = "ribbon", fill = "black", alpha = 0.2
+      ) +
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = fspeed * 30),
+        fun = mean,
+        geom = "line", color = "black"
+      ) +
+      coord_cartesian(ylim = c(0, 50))+
+      theme_classic()+
+      labs(x = "Leader-follower distance (mm)",
+           y = "Speed (mm/sec)", title = "")
+    
+    ggplot(subset(df, fTip_mHead_dis <= 10))+
+      geom_vline(xintercept = antenna_length["Ret-spe"]) + 
+      geom_vline(xintercept = palp_length["Ret-spe"]) +
+      geom_point(aes(x = fTip_mHead_dis, y = mspeed*30), col=viridis(2)[1], alpha = 0.05, size = 0.1)+
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = mspeed * 30),
+        fun.data = function(x) {
+          m <- mean(x)
+          s <- sd(x)
+          data.frame(y = m, ymin = m - s, ymax = m + s)
+        },
+        geom = "ribbon", fill = "red", alpha = 0.2
+      ) +
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = mspeed * 30),
+        fun = mean,
+        geom = "line", color = "red"
+      ) +
+      coord_cartesian(ylim = c(0, 50))+
+      theme_classic()+
+      labs(x = "Leader-follower distance (mm)",
+           y = "Speed (mm/sec)", title = "")
+    
+    
+    
     # acc
     ggplot(subset(df, fTip_mHead_dis <= 10))+
       geom_vline(xintercept = antenna_length["Ret-spe"]) + 
@@ -659,6 +765,56 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
       labs(x = "Leader-follower distance (mm)",
            y = "Acceleration (mm/sec2)", title = "")
     ggsave("output/Ret-spe_acc.pdf", width = 3, height = 3)
+    
+    ggplot(subset(df, fTip_mHead_dis <= 10))+
+      geom_vline(xintercept = antenna_length["Ret-spe"]) + 
+      geom_vline(xintercept = palp_length["Ret-spe"]) +
+      geom_point(aes(x = fTip_mHead_dis, y = facc*30), col=viridis(2)[2], alpha = 0.2, size = 0.1)+
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = facc * 30),
+        fun.data = function(x) {
+          m <- mean(x)
+          s <- sd(x)
+          data.frame(y = m, ymin = m - s, ymax = m + s)
+        },
+        geom = "ribbon", fill = "black", alpha = 0.2
+      ) +
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = facc * 30),
+        fun = mean,
+        geom = "line", color = "black"
+      ) +
+      coord_cartesian(ylim = c(-20, 20))+
+      theme_classic()+
+      labs(x = "Leader-follower distance (mm)",
+           y = "Speed (mm/sec)", title = "")
+    
+      ggplot(subset(df, fTip_mHead_dis <= 10))+
+      geom_vline(xintercept = antenna_length["Ret-spe"]) + 
+      geom_vline(xintercept = palp_length["Ret-spe"]) +
+      geom_point(aes(x = fTip_mHead_dis, y = macc*30), col=viridis(2)[1], alpha = 0.2, size = 0.1)+
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = macc * 30),
+        fun.data = function(x) {
+          m <- mean(x)
+          s <- sd(x)
+          data.frame(y = m, ymin = m - s, ymax = m + s)
+        },
+        geom = "ribbon", fill = "black", alpha = 0.2
+      ) +
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = macc * 30),
+        fun = mean,
+        geom = "line", color = "black"
+      ) +
+      coord_cartesian(ylim = c(-20, 20))+
+      theme_classic()+
+      labs(x = "Leader-follower distance (mm)",
+           y = "Speed (mm/sec)", title = "")
+    
+    
+    
+    
   }
   
   # Cop-for
@@ -691,6 +847,105 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
       labs(x = "Leader-follower distance (mm)",
            y = "Acceleration (mm/sec2)", title = "")
     ggsave("output/Cop-for_acc.pdf", width = 3, height = 3)
+    
+    
+    # 
+    ggplot(subset(df, fTip_mHead_dis <= 10))+
+      geom_vline(xintercept = antenna_length["Cop-for"]) + 
+      geom_vline(xintercept = palp_length["Cop-for"]) +
+      geom_point(aes(x = fTip_mHead_dis, y = fspeed*30), col=viridis(2)[2], alpha = 0.2, size = 0.1)+
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = fspeed * 30),
+        fun.data = function(x) {
+          m <- mean(x)
+          s <- sd(x)
+          data.frame(y = m, ymin = m - s, ymax = m + s)
+        },
+        geom = "ribbon", fill = "black", alpha = 0.2
+      ) +
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = fspeed * 30),
+        fun = mean,
+        geom = "line", color = "black"
+      ) +
+      coord_cartesian(ylim = c(0, 50))+
+      theme_classic()+
+      labs(x = "Leader-follower distance (mm)",
+           y = "Speed (mm/sec)", title = "")
+    
+    ggplot(subset(df, fTip_mHead_dis <= 10))+
+      geom_vline(xintercept = antenna_length["Cop-for"]) + 
+      geom_vline(xintercept = palp_length["Cop-for"]) +
+      geom_point(aes(x = fTip_mHead_dis, y = mspeed*30), col=viridis(2)[1], alpha = 0.05, size = 0.1)+
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = mspeed * 30),
+        fun.data = function(x) {
+          m <- mean(x)
+          s <- sd(x)
+          data.frame(y = m, ymin = m - s, ymax = m + s)
+        },
+        geom = "ribbon", fill = "red", alpha = 0.2
+      ) +
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = mspeed * 30),
+        fun = mean,
+        geom = "line", color = "red"
+      ) +
+      coord_cartesian(ylim = c(0, 50))+
+      theme_classic()+
+      labs(x = "Leader-follower distance (mm)",
+           y = "Speed (mm/sec)", title = "")
+    
+    
+    ggplot(subset(df, fTip_mHead_dis <= 10))+
+      geom_vline(xintercept = antenna_length["Cop-for"]) + 
+      geom_vline(xintercept = palp_length["Cop-for"]) +
+      geom_point(aes(x = fTip_mHead_dis, y = facc*30), col=viridis(2)[2], alpha = 0.2, size = 0.1)+
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = facc * 30),
+        fun.data = function(x) {
+          m <- mean(x)
+          s <- sd(x)
+          data.frame(y = m, ymin = m - s, ymax = m + s)
+        },
+        geom = "ribbon", fill = "black", alpha = 0.2
+      ) +
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = facc * 30),
+        fun = mean,
+        geom = "line", color = "black"
+      ) +
+      coord_cartesian(ylim = c(-20, 20))+
+      theme_classic()+
+      labs(x = "Leader-follower distance (mm)",
+           y = "Speed (mm/sec)", title = "")
+    
+    ggplot(subset(df, fTip_mHead_dis <= 10))+
+      geom_vline(xintercept = antenna_length["Cop-for"]) + 
+      geom_vline(xintercept = palp_length["Cop-for"]) +
+      geom_point(aes(x = fTip_mHead_dis, y = macc*30), col=viridis(2)[1], alpha = 0.2, size = 0.1)+
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = macc * 30),
+        fun.data = function(x) {
+          m <- mean(x)
+          s <- sd(x)
+          data.frame(y = m, ymin = m - s, ymax = m + s)
+        },
+        geom = "ribbon", fill = "black", alpha = 0.2
+      ) +
+      stat_summary(
+        aes(x = round(fTip_mHead_dis, 1), y = macc * 30),
+        fun = mean,
+        geom = "line", color = "black"
+      ) +
+      coord_cartesian(ylim = c(-20, 20))+
+      theme_classic()+
+      labs(x = "Leader-follower distance (mm)",
+           y = "Speed (mm/sec)", title = "")
+    
+    
+    
+    
   }
 }
 # -------------------------------------------------------------------------------- #

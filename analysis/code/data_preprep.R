@@ -25,6 +25,16 @@
   palp_length <- c(0.47, 0.62)
   names(palp_length) = species[c(3,1)]
   save(palp_length, file = "data_fmt/df_palp_length.rda")
+  
+  # antenna sd
+  antenna_sd <- NULL
+  for(i_spe in species){
+    df_antenna = subset(d_size, species == i_spe & antenna == "20" & experiments == "control")
+    antenna_sd = c(antenna_sd, 
+                       sd( c(df_antenna$antenna_r_length_male, df_antenna$antenna_l_length_male), na.rm=T))
+  }
+  names(antenna_sd) = species
+  
 }
 # -------------------------------------------------------------------------------- #
 
