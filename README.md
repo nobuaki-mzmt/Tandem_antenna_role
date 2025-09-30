@@ -1,18 +1,26 @@
-# Antenna plays a buffer role in tandem movement cohesion in termites
+# README
+## Article Information
 This repository provides access to the data and source code used for this manuscript.
+### **Maintaining tandem movement cohesion through antennal movements in termites**
+#### Nobuaki Mizumoto, Samuel Reiter
+Contact, Nobuaki Mizumoto: nzm0095@auburn.edu
 
-This study investigate termite tandem run focusing on how termites use antennae and regulate movement patterns according to physical contact with the partner. We recorded movement patterns of single termites and mating pairs in two different species, _Reticulitermes speratus_ and _Coptotermes formosanus_. We also observe tandem running behavior of _R. speratus_ when we cut their antennae. We used the posture tracking software, SLEAP, to extract trajectories of each body part. All these raw data were stored in the data_raw folder.
+This paper is accepted in [Journal of the Royal Society Interface](link)
+Preprint is available at [bioRxiv](http://img.shields.io/badge/DOI-10.1101/2025.02.13.638054.svg).  
+Data is also archived at [Dryad](link).
+
+This study investigates the termite tandem run, focusing on how termites use antennae and regulate movement patterns according to physical contact with the partner. We recorded movement patterns of single termites and mating pairs in two different species, _Reticulitermes speratus_ and _Coptotermes formosanus_. We also observe the tandem running behavior of _R. speratus_ when we cut their antennae. We used the posture tracking software, [SLEAP](sleap.ai), to extract trajectories of each body part. All these raw data were stored in the data_raw folder.
 
 Run the codes sequentially as described below. 
 
 ## Table of Contents
-This repository includes tracking data and Python/R codes for analysis. Note that data were removed from GitHub repository due to the file size.
+This repository includes tracking data and Python/R codes for analysis. Note that data were removed from the GitHub repository due to the file size (available at Dryad).
 - analysis
 	- code - run in this order
-		- [data_prep.py](analysis/code/data_prep.py) - 1. Preprocess SLEAP tracking data (inc., fill missing data by linear interpolation, applying median filter with kernel size 5 using scipy.signal.medfilt function, fill NAN for removed antenna vector, scaling in mm from pixel). Then extract data of interests for further analysis
+		- [data_prep.py](analysis/code/data_prep.py) - 1. Preprocess SLEAP tracking data (inc., fill missing data by linear interpolation, applying median filter with kernel size 5 using scipy.signal.medfilt function, fill NAN for removed antenna vector, scaling in mm from pixel). Then extract the data of interest for further analysis
 		- [data_fmt_forR.py](analysis/code/data_fmt_forR.py) - 2. create fmt data (in FEATHER format) to visualize results and perform statistics in R.
 		- [data_preprep.R](analysis/code/data_preprep.R) - 3. additional preprocessing using R
-		- [output_heatmap.R](analysis/script/output_heatmap.R) - 4-1. create heatmap plot for antenna positions
+		- [output_heatmap.R](analysis/script/output_heatmap.R) - 4-1. create a heatmap plot for antenna positions
 		- [output_antenna_move.R](analysis/script/output_antenna_move.R) - 4-2. analysis on antenna movements
 		- [output_distance.R](analysis/script/output_distance.R) - 4-3. analysis on the distance between leader and follower
 		- [sleap_model_evaluation.py](analysis/code/sleap_model_evaluation.py) - 0. additional script to obtain mAP and mAR.
