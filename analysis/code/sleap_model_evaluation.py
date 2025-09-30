@@ -14,8 +14,7 @@ sleap.versions()
 help(sleap.load_metrics)
 
 model = "F:/node17/Rspe-tandem/models/221219_125502.centered_instance.n=353"
-model = r"Z:\sleap_node17_Ret-spe_Cop-for\Cop_for\models\240315_202816.centroid.n=100"
-model = r"Z:\sleap_node17_Ret-spe_Cop-for\Cop_for\models\240315_205711.centered_instance.n=100"
+model = r"Z:\test\sleap_node17_Ret-spe_Cop-for\Cop_for\models\240315_205711.centered_instance.n=100"
 
 metrics = sleap.load_metrics(model, split="val")
 print("\n".join(metrics.keys()))
