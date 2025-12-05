@@ -296,6 +296,8 @@ dis_change_plot <- function(df, species, yrange = 0.1, xrange = 5, reverse = F, 
   ggplot(subset(df_sum, experiments == "antenna" & !reverse), aes(x = antenna, y = m_speed))+
     geom_point()
   df_sum$colony <- str_split_fixed(df_sum$video, "_", 5)[,4]
+  
+  # comparison of male movement distance between treatments
   r <- lmer(m_speed ~ antenna + (1|colony), data = subset(df_sum, experiments == "antenna" & !reverse))
   Anova(r)
   summary(glht(r, linfct = mcp(antenna = "Tukey")))
