@@ -5,11 +5,11 @@ This repository provides access to the data and source code used for this manusc
 #### Nobuaki Mizumoto, Samuel Reiter
 Contact, Nobuaki Mizumoto: nzm0095@auburn.edu
 
-This paper is accepted in [Journal of the Royal Society Interface](link)
-Preprint is available at [bioRxiv](http://img.shields.io/badge/DOI-10.1101/2025.02.13.638054.svg).  
-Data is also archived at [Dryad](link).
+This paper is published in [Journal of the Royal Society Interface](https://doi.org/10.1098/rsif.2025.0487).  
+Preprint is available at [bioRxiv](https://doi.org/10.1101/2025.02.13.638054).  
+Data is also archived at [Dryad](https://doi.org/10.5061/dryad.1ns1rn94q).
 
-This study investigates the termite tandem run, focusing on how termites use antennae and regulate movement patterns according to physical contact with the partner. We recorded movement patterns of single termites and mating pairs in two different species, _Reticulitermes speratus_ and _Coptotermes formosanus_. We also observe the tandem running behavior of _R. speratus_ when we cut their antennae. We used the posture tracking software, [SLEAP](sleap.ai), to extract trajectories of each body part. All these raw data were stored in the data_raw folder.
+This study investigates the termite tandem run, focusing on how termites use antennae and regulate movement patterns according to physical contact with the partner. We recorded movement patterns of single termites and mating pairs in two different species, _Reticulitermes speratus_ and _Coptotermes formosanus_. We also observe the tandem running behavior of _R. speratus_ when we cut their antennae. We used the posture tracking software, [SLEAP](https://sleap.ai), to extract trajectories of each body part. All these raw data were stored in the data_raw folder.
 
 Run the codes sequentially as described below. 
 
@@ -88,9 +88,9 @@ scipy: 1.9.3
  boot          1.3-28.1 2022-11-22 [2] CRAN (R 4.3.1)
  broom         1.0.5    2023-06-09 [1] CRAN (R 4.3.1)
  cachem        1.0.8    2023-05-01 [1] CRAN (R 4.3.2)
- callr         3.7.3    2022-11-02 [1] CRAN (R 4.3.1)
+ callr         3.7.3    2023-06-20 [1] CRAN (R 4.3.2)
  car         * 3.1-2    2023-03-30 [1] CRAN (R 4.3.1)
- carData     * 3.0-5    2022-01-06 [1] CRAN (R 4.3.1)
+ carData     * 3.0-5    2022-01-11 [1] CRAN (R 4.3.1)
  checkmate     2.3.1    2023-12-04 [1] CRAN (R 4.3.2)
  cli           3.6.1    2023-03-23 [1] CRAN (R 4.3.1)
  cluster       2.1.4    2022-08-22 [2] CRAN (R 4.3.1)
@@ -113,7 +113,7 @@ scipy: 1.9.3
  generics      0.1.3    2022-07-05 [1] CRAN (R 4.3.1)
  ggplot2     * 3.4.2    2023-04-03 [1] CRAN (R 4.3.1)
  ggpubr      * 0.6.0    2023-02-10 [1] CRAN (R 4.3.2)
- ggsignif      0.6.4    2022-10-13 [1] CRAN (R 4.3.2)
+ ggsignif      0.6.4    2022-09-09 [1] CRAN (R 4.3.2)
  glue          1.6.2    2022-02-24 [1] CRAN (R 4.3.1)
  gridExtra     2.3      2017-09-09 [1] CRAN (R 4.3.1)
  gtable        0.3.3    2023-03-21 [1] CRAN (R 4.3.1)
@@ -140,7 +140,7 @@ scipy: 1.9.3
  miniUI        0.1.1.1  2018-05-18 [1] CRAN (R 4.3.2)
  minqa         1.2.6    2023-09-11 [1] CRAN (R 4.3.1)
  multcomp    * 1.4-25   2023-06-20 [1] CRAN (R 4.3.1)
- MuMIn       * 1.48.4   2024-06-22 [1] CRAN (R 4.3.3)
+ MuMIn       * 1.48.4    2024-06-22 [1] CRAN (R 4.3.3)
  munsell       0.5.0    2018-06-12 [1] CRAN (R 4.3.1)
  mvtnorm     * 1.2-3    2023-08-25 [1] CRAN (R 4.3.1)
  nlme          3.1-162  2023-01-31 [2] CRAN (R 4.3.1)
@@ -150,7 +150,7 @@ scipy: 1.9.3
  pillar        1.9.0    2023-03-22 [1] CRAN (R 4.3.1)
  pkgbuild      1.4.2    2023-06-26 [1] CRAN (R 4.3.2)
  pkgconfig     2.0.3    2019-09-22 [1] CRAN (R 4.3.1)
- pkgload       1.3.2.1  2023-07-08 [1] CRAN (R 4.3.1)
+ pkgload       1.3.2.1  2023-08-09 [1] CRAN (R 4.3.1)
  prettyunits   1.1.1    2020-01-24 [1] CRAN (R 4.3.1)
  processx      3.8.2    2023-06-30 [1] CRAN (R 4.3.1)
  profvis       0.3.8    2023-05-02 [1] CRAN (R 4.3.2)
@@ -191,6 +191,5 @@ scipy: 1.9.3
  withr         3.0.0    2024-01-16 [1] CRAN (R 4.3.3)
  xfun          0.41     2023-11-01 [1] CRAN (R 4.3.2)
  xtable        1.8-4    2019-04-21 [1] CRAN (R 4.3.2)
- zoo           1.8-12   2023-04-13 [1] CRAN (R 4.3.1)
+ zoo           1.8-12   2023-04-13 [1] CRAN (R 4.3.2)
 ```
-
